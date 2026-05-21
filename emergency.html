@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - Emergency</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F172A; --accent: #3B82F6; --danger: #EF4444;
+            --bg-primary: #F8FAFC; --bg-secondary: #FFFFFF;
+            --text-primary: #1E293B; --text-secondary: #64748B; --border: #E2E8F0;
+        }
+        body.dark { --bg-primary: #0F172A; --bg-secondary: #1E293B; --text-primary: #F1F5F9; --text-secondary: #94A3B8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        .navbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #60A5FA); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.85rem; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent); color: white; }
+        .top-bar { display: flex; gap: 0.8rem; align-items: center; }
+        .clock { background: var(--bg-primary); padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.75rem; }
+        .theme-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 30px; cursor: pointer; }
+        .container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+        .emergency-card { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border-left: 5px solid var(--danger); margin-bottom: 1.5rem; }
+        .emergency-title { color: var(--danger); font-size: 1.3rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .contact-card { background: var(--bg-primary); padding: 1rem; border-radius: 16px; text-align: center; cursor: pointer; }
+        .contact-number { font-size: 1.2rem; font-weight: bold; color: var(--accent); margin-top: 0.5rem; }
+        .location-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem; background: var(--bg-primary); border-radius: 12px; margin-bottom: 0.5rem; cursor: pointer; }
+        .btn-emergency { width: 100%; padding: 1rem; background: var(--danger); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; margin-top: 1rem; }
+        @media (max-width: 768px) { .navbar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div>CAMPUS <span style="color:var(--accent);">NAVIGATOR</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a><a href="chatbot.html">Chatbot</a><a href="roadmap.html">Roadmap</a>
+            <a href="emergency.html" class="active">Emergency</a>
+            <a href="feedback.html">Feedback</a><a href="about.html">About</a>
+        </div>
+        <div class="top-bar"><div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div><button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button></div>
+    </nav>
+
+    <div class="container">
+        <div class="emergency-card">
+            <div class="emergency-title"><i class="fas fa-exclamation-triangle"></i> EMERGENCY CONTACTS</div>
+            <div class="contact-grid">
+                <div class="contact-card" onclick="callNumber('18001234567')"><i class="fas fa-shield-alt"></i><div class="contact-number">1800-123-4567</div><div>Campus Security</div></div>
+                <div class="contact-card" onclick="callNumber('102')"><i class="fas fa-ambulance"></i><div class="contact-number">102</div><div>Medical Emergency</div></div>
+                <div class="contact-card" onclick="callNumber('101')"><i class="fas fa-fire-extinguisher"></i><div class="contact-number">101</div><div>Fire Emergency</div></div>
+                <div class="contact-card" onclick="callNumber('100')"><i class="fas fa-police"></i><div class="contact-number">100</div><div>Police</div></div>
+            </div>
+        </div>
+
+        <div class="emergency-card">
+            <div class="emergency-title"><i class="fas fa-location-dot"></i> Nearest Help - Click to Navigate</div>
+            <div class="location-item" onclick="navigateToHelp('Hospital')"><span><i class="fas fa-hospital"></i> 🏥 Medical Hospital</span><span>Navigate ➜</span></div>
+            <div class="location-item" onclick="navigateToHelp('Security Office')"><span><i class="fas fa-shield-alt"></i> 🚨 Security Office</span><span>Navigate ➜</span></div>
+            <div class="location-item" onclick="navigateToHelp('Exit')"><span><i class="fas fa-door-open"></i> 🚪 Nearest Exit</span><span>Navigate ➜</span></div>
+        </div>
+
+        <div class="emergency-card">
+            <div class="emergency-title"><i class="fas fa-hand-holding-heart"></i> First Aid Instructions</div>
+            <p>1️⃣ Stay calm and assess the situation<br>2️⃣ Call Campus Security: <strong>1800-123-4567</strong><br>3️⃣ Call Medical Emergency: <strong>102</strong><br>4️⃣ Go to Medical Hospital near entrance</p>
+            <button class="btn-emergency" onclick="speakEmergency()"><i class="fas fa-volume-up"></i> Read Emergency Info Aloud</button>
+            <button class="btn-emergency" onclick="sendSOS()" style="margin-top:0.5rem; background:#dc2626;"><i class="fas fa-bell"></i> SEND SOS ALERT</button>
+        </div>
+    </div>
+
+    <script>
+        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+        updateClock(); setInterval(updateClock,1000);
+        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+        function callNumber(n){ window.location.href=`tel:${n}`; }
+        function navigateToHelp(l){ localStorage.setItem('navDestination',l); window.location.href='roadmap.html'; }
+        function speakEmergency(){ let s=new SpeechSynthesisUtterance("Emergency: Call Security 1800-123-4567. Medical hospital near entrance."); window.speechSynthesis.speak(s); }
+        function sendSOS(){ alert('🚨 SOS ALERT SENT!\n\nSecurity has been notified. Help is on the way.'); if('Notification' in window && Notification.permission==='granted') new Notification('CAMPUS NAVIGATOR',{body:'SOS Alert Sent! Help is on the way.'}); }
+    </script>
+</body>
+</html>

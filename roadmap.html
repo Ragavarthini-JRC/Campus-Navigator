@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - Roadmap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F172A; --primary-light: #1E293B; --accent: #3B82F6;
+            --accent-light: #60A5FA; --success: #10B981; --warning: #F59E0B;
+            --danger: #EF4444; --bg-primary: #F8FAFC; --bg-secondary: #FFFFFF;
+            --text-primary: #1E293B; --text-secondary: #64748B; --border: #E2E8F0;
+        }
+        body.dark { --bg-primary: #0F172A; --bg-secondary: #1E293B; --text-primary: #F1F5F9; --text-secondary: #94A3B8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        
+        .navbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #60A5FA); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.85rem; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent); color: white; }
+        .top-bar { display: flex; gap: 0.8rem; align-items: center; }
+        .clock { background: var(--bg-primary); padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.75rem; }
+        .theme-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 30px; cursor: pointer; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+        .selection-card { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+        .selection-card h3 { color: var(--accent); margin-bottom: 1rem; }
+        select, input { width: 100%; padding: 0.8rem; margin: 0.5rem 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+        .generate-btn { width: 100%; padding: 0.8rem; background: var(--accent); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .generate-btn:hover { transform: scale(1.02); }
+        
+        .roadmap-container { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border); margin-top: 1.5rem; }
+        .route-header { text-align: center; margin-bottom: 1.5rem; }
+        .route-header h2 { color: var(--accent); font-size: 1.3rem; }
+        .route-stats { display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-value { font-size: 1.3rem; font-weight: bold; color: var(--accent); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        
+        .progress-container { margin-bottom: 1.5rem; }
+        .progress-bar { height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--success), var(--accent)); border-radius: 10px; transition: width 0.5s ease; }
+        .progress-stats { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary); }
+        
+        .step-item { display: flex; gap: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 16px; margin-bottom: 0.8rem; transition: all 0.3s; }
+        .step-item.completed { opacity: 0.7; background: var(--success); color: white; }
+        .step-item.current { border: 2px solid var(--accent); background: var(--bg-secondary); transform: scale(1.01); }
+        .step-num { width: 45px; height: 45px; background: var(--accent); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+        .step-item.completed .step-num { background: white; color: var(--success); }
+        .step-content { flex: 1; }
+        .step-title { font-weight: 600; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .step-desc { font-size: 0.85rem; color: var(--text-secondary); }
+        .step-time { font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
+        .landmark-alert { background: var(--warning); color: var(--primary); padding: 0.2rem 0.6rem; border-radius: 15px; font-size: 0.7rem; display: inline-block; margin-left: 0.5rem; }
+        
+        .btn-group { display: flex; gap: 0.8rem; margin: 1rem 0; flex-wrap: wrap; justify-content: center; }
+        .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 30px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        .alternative-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .alternative-title { font-weight: bold; margin-bottom: 0.8rem; color: var(--accent); }
+        .alt-route { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .alt-route:hover { border-color: var(--accent); background: var(--bg-primary); transform: translateX(5px); }
+        
+        .info-badge { background: var(--success); color: white; padding: 0.3rem 1rem; border-radius: 25px; font-size: 0.8rem; display: inline-block; margin-bottom: 1rem; text-align: center; width: 100%; }
+        
+        @media (max-width: 768px) { .navbar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div>CAMPUS <span style="color:var(--accent);">NAVIGATOR</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a><a href="chatbot.html">Chatbot</a><a href="roadmap.html" class="active">Roadmap</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="feedback.html">Feedback</a><a href="about.html">About</a>
+        </div>
+        <div class="top-bar"><div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div><button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button></div>
+    </nav>
+
+    <div class="container">
+        <div class="selection-card">
+            <h3><i class="fas fa-route"></i> Plan Your Journey</h3>
+            <label>📍 Starting Point:</label>
+            <select id="startLocation">
+                <option value="College Entrance">College Entrance</option>
+                <option value="SET Block Ground Floor">SET Block - Ground Floor</option>
+                <option value="SET Block 1st Floor">SET Block - 1st Floor</option>
+                <option value="SET Block 2nd Floor">SET Block - 2nd Floor</option>
+                <option value="SET Block 3rd Floor">SET Block - 3rd Floor</option>
+                <option value="SET Block 4th Floor">SET Block - 4th Floor</option>
+                <option value="SET Block 5th Floor">SET Block - 5th Floor</option>
+                <option value="SET Block 6th Floor">SET Block - 6th Floor</option>
+                <option value="SET Block 7th Floor">SET Block - 7th Floor</option>
+                <option value="SET Block 8th Floor">SET Block - 8th Floor</option>
+                <option value="SET Block 9th Floor">SET Block - 9th Floor</option>
+                <option value="SET Block 10th Floor">SET Block - 10th Floor</option>
+                <option value="SET Block 11th Floor">SET Block - 11th Floor</option>
+                <option value="Academic Block Ground">Academic Block - Ground Floor</option>
+                <option value="Academic Block 1st Floor">Academic Block - 1st Floor</option>
+                <option value="Academic Block 6th Floor">Academic Block - 6th Floor</option>
+                <option value="Cafe Dimora">Cafe Dimora</option>
+                <option value="Renu's Canteen">Renu's Canteen</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Hospital">Hospital</option>
+            </select>
+            
+            <label>🎯 Destination:</label>
+            <select id="destination">
+                <option value="AI Zone">🤖 AI Zone (6th Floor)</option>
+                <option value="SILICON Zone">💻 SILICON Zone (6th Floor)</option>
+                <option value="CODING Zone">⚡ CODING Zone (6th Floor)</option>
+                <option value="APPLE Zone">🍎 APPLE Zone (6th Floor)</option>
+                <option value="Library">📚 Library</option>
+                <option value="Exam Cell">📝 Exam Cell (3rd Floor)</option>
+                <option value="Seminar Hall">🎤 Seminar Hall (2nd Floor)</option>
+                <option value="Dean Office">👨‍💼 Dean Office</option>
+                <option value="Cafe Dimora">☕ Cafe Dimora</option>
+                <option value="Renu's Canteen">🍛 Renu's Canteen</option>
+                <option value="Workshop">🔧 Workshop</option>
+                <option value="Hospital">🏥 Hospital</option>
+            </select>
+            
+            <button class="generate-btn" onclick="generateRoadmap()"><i class="fas fa-map-marked-alt"></i> Generate Roadmap</button>
+        </div>
+
+        <div id="roadmapResult"></div>
+    </div>
+
+    <script>
+        let currentSteps = [];
+        let currentTotalTime = 0;
+        let currentTotalDistance = 0;
+        let currentStart = "";
+        let currentDest = "";
+        let voiceEnabled = true;
+
+        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+        updateClock(); setInterval(updateClock,1000);
+        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+
+        // Arrow icons mapping
+        function getArrowIcon(stepName) {
+            if(stepName.includes("Walk")) return "🚶 ➡️";
+            if(stepName.includes("Elevator")) return "🛗 ⬆️";
+            if(stepName.includes("Enter")) return "🚪 ➡️";
+            if(stepName.includes("Left")) return "⬅️";
+            if(stepName.includes("Right")) return "➡️";
+            if(stepName.includes("Arrived")) return "🎯 ✅";
+            return "📍";
+        }
+
+        function generateRoadmap() {
+            const start = document.getElementById('startLocation').value;
+            const dest = document.getElementById('destination').value;
+            currentStart = start;
+            currentDest = dest;
+            
+            const steps = [];
+            let totalTime = 0;
+            let totalDistance = 0;
+            let stepNum = 1;
+            
+            // Step 1: Start
+            steps.push({ num: stepNum++, title: `Start from ${start}`, desc: `You are at ${start}. Begin your journey.`, time: "0 min", distance: "0m", status: "current", landmark: null });
+            
+            // Generate steps based on destination
+            if(dest.includes('Zone')) {
+                if(!start.includes('SET')) {
+                    steps.push({ num: stepNum++, title: "Walk to SET Block", desc: "Head towards SET Block building", time: "2 min", distance: "100m", status: "pending", landmark: "📍 MFC Coffee point on the way" });
+                    totalTime += 2; totalDistance += 100;
+                }
+                steps.push({ num: stepNum++, title: "Enter SET Block", desc: "Use the main entrance of SET Block", time: "1 min", distance: "20m", status: "pending", landmark: "🚪 Main entrance has wheelchair access" });
+                totalTime += 1; totalDistance += 20;
+                steps.push({ num: stepNum++, title: "Take Elevator to 6th Floor 🛗", desc: "Go to elevator area and press button 6", time: "1 min", distance: "0m", status: "pending", landmark: "🛗 Elevator is on your right" });
+                totalTime += 1;
+                
+                let zoneDesc = "";
+                if(dest === 'AI Zone') zoneDesc = "Exit elevator, turn left. AI Zone is next to SILICON Zone";
+                else if(dest === 'SILICON Zone') zoneDesc = "Exit elevator, turn left. SILICON Zone is next to AI Zone";
+                else if(dest === 'CODING Zone') zoneDesc = "Exit elevator, go straight. CODING Zone in center";
+                else zoneDesc = "Exit elevator, turn right. APPLE Zone at right wing";
+                
+                steps.push({ num: stepNum++, title: `Navigate to ${dest}`, desc: zoneDesc, time: "2 min", distance: "50m", status: "pending", landmark: "🚻 Restroom available on your left" });
+                totalTime += 2; totalDistance += 50;
+            }
+            else if(dest === 'Library') {
+                if(!start.includes('Academic')) {
+                    steps.push({ num: stepNum++, title: "Walk to Academic Block", desc: "Head towards Academic/Admin Block", time: "2 min", distance: "100m", status: "pending", landmark: "📚 You'll pass the admin building" });
+                    totalTime += 2; totalDistance += 100;
+                }
+                steps.push({ num: stepNum++, title: "Enter Library", desc: "Library is on Ground and 1st floor", time: "1 min", distance: "20m", status: "pending", landmark: "📖 Silent zone - please maintain quiet" });
+                totalTime += 1; totalDistance += 20;
+            }
+            else if(dest === 'Exam Cell') {
+                if(!start.includes('SET')) {
+                    steps.push({ num: stepNum++, title: "Walk to SET Block", desc: "Head towards SET Block", time: "2 min", distance: "100m", status: "pending", landmark: null });
+                    totalTime += 2; totalDistance += 100;
+                }
+                steps.push({ num: stepNum++, title: "Take Elevator to 3rd Floor 🛗", desc: "Go to 3rd floor", time: "1 min", distance: "0m", status: "pending", landmark: null });
+                totalTime += 1;
+                steps.push({ num: stepNum++, title: "Locate Exam Cell", desc: "Near CSE lab and Chemistry lab", time: "1 min", distance: "30m", status: "pending", landmark: "📝 Exam Cell opens at 9 AM" });
+                totalTime += 1; totalDistance += 30;
+            }
+            else if(dest === 'Seminar Hall') {
+                if(!start.includes('SET')) {
+                    steps.push({ num: stepNum++, title: "Walk to SET Block", desc: "Head towards SET Block", time: "2 min", distance: "100m", status: "pending", landmark: null });
+                    totalTime += 2; totalDistance += 100;
+                }
+                steps.push({ num: stepNum++, title: "Take Elevator to 2nd Floor 🛗", desc: "Go to 2nd floor", time: "1 min", distance: "0m", status: "pending", landmark: null });
+                totalTime += 1;
+                steps.push({ num: stepNum++, title: "Locate Seminar Hall", desc: "Front area of 2nd floor", time: "1 min", distance: "20m", status: "pending", landmark: "🎤 Events happening this week!" });
+                totalTime += 1; totalDistance += 20;
+            }
+            else if(dest === 'Dean Office') {
+                if(!start.includes('SET')) {
+                    steps.push({ num: stepNum++, title: "Walk to SET Block", desc: "Head towards SET Block", time: "2 min", distance: "100m", status: "pending", landmark: null });
+                    totalTime += 2; totalDistance += 100;
+                }
+                steps.push({ num: stepNum++, title: "Locate Dean Office", desc: "Ground floor, near BEEE lab", time: "1 min", distance: "30m", status: "pending", landmark: "👨‍💼 Dean available 10 AM - 4 PM" });
+                totalTime += 1; totalDistance += 30;
+            }
+            else if(dest === 'Cafe Dimora') {
+                steps.push({ num: stepNum++, title: "Walk to Cafe Dimora", desc: "Near Academic/Admin Block", time: "2 min", distance: "80m", status: "pending", landmark: "☕ Special coffee offers today!" });
+                totalTime += 2; totalDistance += 80;
+            }
+            else if(dest === 'Renu\'s Canteen') {
+                steps.push({ num: stepNum++, title: "Walk to Renu's Canteen", desc: "Near SET Block", time: "2 min", distance: "80m", status: "pending", landmark: "🍛 Today's special: Chicken Biryani!" });
+                totalTime += 2; totalDistance += 80;
+            }
+            else if(dest === 'Hospital') {
+                steps.push({ num: stepNum++, title: "Walk to Hospital", desc: "From entrance, walk straight 100m", time: "3 min", distance: "120m", status: "pending", landmark: "🏥 24/7 emergency service available" });
+                totalTime += 3; totalDistance += 120;
+            }
+            else if(dest === 'Workshop') {
+                steps.push({ num: stepNum++, title: "Walk to Workshop", desc: "Near SET Block", time: "2 min", distance: "80m", status: "pending", landmark: "🔧 Safety equipment required" });
+                totalTime += 2; totalDistance += 80;
+            }
+            
+            // Final step
+            steps.push({ num: stepNum, title: `🎯 Arrived at ${dest}`, desc: "You have successfully reached your destination!", time: "0 min", distance: "0m", status: "pending", landmark: "✅ Journey complete!" });
+            
+            currentSteps = steps;
+            currentTotalTime = totalTime;
+            currentTotalDistance = totalDistance;
+            
+            displayRoadmap(steps, totalTime, totalDistance, start, dest);
+            
+            // Save to history
+            saveToHistory(dest, start);
+            
+            // Speak first instruction
+            const speech = new SpeechSynthesisUtterance(`Starting from ${start}. ${steps[1] ? steps[1].title : steps[0].title}`);
+            window.speechSynthesis.speak(speech);
+        }
+
+        function displayRoadmap(steps, totalTime, totalDistance, start, dest) {
+            const completedCount = steps.filter(s => s.status === 'completed').length;
+            const progressPercent = (completedCount / (steps.length - 1)) * 100;
+            
+            let html = `
+                <div class="roadmap-container">
+                    <div class="route-header">
+                        <h2>🗺️ ${start} → ${dest}</h2>
+                        <div class="route-stats">
+                            <div class="stat"><div class="stat-value">⏱️ ${Math.ceil(totalTime)} min</div><div class="stat-label">Estimated Time</div></div>
+                            <div class="stat"><div class="stat-value">📏 ${totalDistance}m</div><div class="stat-label">Total Distance</div></div>
+                            <div class="stat"><div class="stat-value">🛗</div><div class="stat-label">Elevator Available</div></div>
+                            <div class="stat"><div class="stat-value">🚶 ${steps.length - 1}</div><div class="stat-label">Total Steps</div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%"></div></div>
+                        <div class="progress-stats"><span>📊 Progress</span><span>${completedCount}/${steps.length - 1} steps completed</span></div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="showOnMap()"><i class="fas fa-map"></i> Show on Map</button>
+                        <button class="btn btn-primary" onclick="speakAllSteps()"><i class="fas fa-volume-up"></i> Speak Steps</button>
+                        <button class="btn btn-success" onclick="shareCurrentRoute()"><i class="fas fa-share-alt"></i> Share Route</button>
+                        <button class="btn btn-danger" onclick="emergencyHelp()"><i class="fas fa-ambulance"></i> Emergency</button>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-list-ol"></i> Step-by-Step Navigation</h3>
+            `;
+            
+            steps.forEach((step, idx) => {
+                const arrow = getArrowIcon(step.title);
+                let statusIcon = "";
+                if(step.status === 'completed') statusIcon = "✅ ";
+                else if(step.status === 'current') statusIcon = "⏳ ";
+                else statusIcon = "⬜ ";
+                
+                html += `
+                    <div class="step-item ${step.status}">
+                        <div class="step-num">${step.num}</div>
+                        <div class="step-content">
+                            <div class="step-title">
+                                ${statusIcon} ${arrow} ${step.title}
+                                ${step.landmark ? `<span class="landmark-alert"><i class="fas fa-info-circle"></i> ${step.landmark}</span>` : ''}
+                            </div>
+                            <div class="step-desc">${step.desc}</div>
+                            <div class="step-time"><i class="far fa-clock"></i> ${step.time} • 📏 ${step.distance}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    <div class="alternative-section">
+                        <div class="alternative-title">🔄 Alternative Routes</div>
+                        <div class="alt-route" onclick="selectAlternativeRoute('stairs')">
+                            <span><i class="fas fa-stairs"></i> Take Stairs instead of Elevator</span>
+                            <span>⏱️ +2 min • 🏃 Less crowded</span>
+                        </div>
+                        <div class="alt-route" onclick="selectAlternativeRoute('outside')">
+                            <span><i class="fas fa-tree"></i> Go via Outside Path</span>
+                            <span>⏱️ +3 min • 🌳 Scenic route</span>
+                        </div>
+                        <div class="alt-route" onclick="selectAlternativeRoute('shortcut')">
+                            <span><i class="fas fa-bolt"></i> Shortcut via Back Gate</span>
+                            <span>⏱️ -1 min • ⚠️ Less light</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('roadmapResult').innerHTML = html;
+        }
+        
+        function showOnMap() {
+            const destination = document.getElementById('destination').value;
+            localStorage.setItem('mapDestination', destination);
+            window.location.href = 'map.html';
+        }
+        
+        function speakAllSteps() {
+            let msg = `Navigating from ${currentStart} to ${currentDest}. `;
+            currentSteps.forEach(step => {
+                msg += `Step ${step.num}. ${step.title}. ${step.desc}. `;
+            });
+            const speech = new SpeechSynthesisUtterance(msg);
+            window.speechSynthesis.speak(speech);
+        }
+        
+        function shareCurrentRoute() {
+            let routeText = `📍 CAMPUS NAVIGATOR ROUTE 📍\n\nFrom: ${currentStart}\nTo: ${currentDest}\n\n📊 Estimated Time: ${Math.ceil(currentTotalTime)} minutes\n📏 Total Distance: ${currentTotalDistance}m\n\nStep-by-Step Directions:\n`;
+            currentSteps.forEach(step => {
+                routeText += `\n${step.num}. ${step.title}\n   ${step.desc}\n   ⏱️ ${step.time} • 📏 ${step.distance}\n`;
+                if(step.landmark) routeText += `   📌 ${step.landmark}\n`;
+            });
+            navigator.clipboard.writeText(routeText);
+            alert('✅ Route copied to clipboard!');
+        }
+        
+        function emergencyHelp() {
+            window.location.href = 'emergency.html';
+        }
+        
+        function selectAlternativeRoute(route) {
+            let msg = "";
+            if(route === 'stairs') msg = "Using stairs instead of elevator. Add 2 minutes to your journey.";
+            else if(route === 'outside') msg = "Taking outside path. Add 3 minutes. This route is less crowded.";
+            else msg = "Taking shortcut via back gate. Save 1 minute. Be careful as lighting is less.";
+            
+            const speech = new SpeechSynthesisUtterance(msg);
+            window.speechSynthesis.speak(speech);
+            alert(msg);
+        }
+        
+        function saveToHistory(dest, start) {
+            let history = JSON.parse(localStorage.getItem('routeHistory') || '[]');
+            history.unshift({ destination: dest, from: start, date: new Date().toLocaleString() });
+            history = history.slice(0, 20);
+            localStorage.setItem('routeHistory', JSON.stringify(history));
+            
+            let visits = JSON.parse(localStorage.getItem('visitStats') || '{}');
+            visits[dest] = (visits[dest] || 0) + 1;
+            localStorage.setItem('visitStats', JSON.stringify(visits));
+        }
+        
+        // Auto-load from Map page
+        window.onload = function() {
+            const savedStart = localStorage.getItem('navStart');
+            const savedDest = localStorage.getItem('navDestination');
+            
+            if(savedStart && savedStart !== 'null' && savedStart !== 'undefined') {
+                const startSelect = document.getElementById('startLocation');
+                for(let i = 0; i < startSelect.options.length; i++) {
+                    if(startSelect.options[i].value === savedStart || startSelect.options[i].text === savedStart) {
+                        startSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+                // Clear after using
+                localStorage.removeItem('navStart');
+            }
+            
+            if(savedDest && savedDest !== 'null' && savedDest !== 'undefined') {
+                const destSelect = document.getElementById('destination');
+                for(let i = 0; i < destSelect.options.length; i++) {
+                    if(destSelect.options[i].value === savedDest) {
+                        destSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+                generateRoadmap();
+                localStorage.removeItem('navDestination');
+            }
+        };
+    </script>
+</body>
+</html>

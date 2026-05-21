@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - Splash</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .splash-container { text-align: center; animation: fadeInUp 1s ease-out; }
+        .logo-wrapper { position: relative; display: inline-block; }
+        .logo-ring {
+            position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid rgba(59,130,246,0.3);
+            border-radius: 50px;
+            animation: ringPulse 2s infinite;
+        }
+        .logo-box {
+            width: 140px; height: 140px;
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            border-radius: 35px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 2rem;
+            position: relative; z-index: 2;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 25px 40px rgba(59,130,246,0.3);
+        }
+        .logo-box i { font-size: 4.5rem; color: white; }
+        .logo-text { font-size: 2.5rem; font-weight: 800; color: white; letter-spacing: -0.02em; }
+        .logo-text span { background: linear-gradient(135deg, #3B82F6, #60A5FA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .tagline { color: #94A3B8; margin-top: 1rem; font-size: 0.95rem; }
+        .features-preview { display: flex; gap: 1.5rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+        .feature-chip { background: rgba(255,255,255,0.1); padding: 0.4rem 1rem; border-radius: 30px; font-size: 0.75rem; color: #94A3B8; display: flex; align-items: center; gap: 0.4rem; }
+        .loading-bar { width: 200px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 2rem auto 0; overflow: hidden; }
+        .loading-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #3B82F6, #60A5FA); border-radius: 10px; animation: load 2.5s ease-out forwards; }
+        .version { position: fixed; bottom: 20px; left: 0; right: 0; text-align: center; color: #475569; font-size: 0.7rem; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes ringPulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        @keyframes load { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="splash-container">
+        <div class="logo-wrapper">
+            <div class="logo-ring"></div>
+            <div class="logo-box"><i class="fas fa-map-marked-alt"></i></div>
+        </div>
+        <div class="logo-text">CAMPUS <span>NAVIGATOR</span></div>
+        <div class="tagline">Smart Navigation • AI Powered • Real-time Guidance</div>
+        <div class="features-preview">
+            <div class="feature-chip"><i class="fas fa-route"></i> Smart Routing</div>
+            <div class="feature-chip"><i class="fas fa-language"></i> Multi-Language</div>
+            <div class="feature-chip"><i class="fas fa-chart-line"></i> Analytics</div>
+            <div class="feature-chip"><i class="fas fa-bell"></i> Notifications</div>
+            <div class="feature-chip"><i class="fas fa-user"></i> Profile</div>
+        </div>
+        <div class="loading-bar"><div class="loading-progress"></div></div>
+    </div>
+    <div class="version">Version 3.0 | Professional Edition</div>
+    <script>
+        if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+            setTimeout(() => Notification.requestPermission(), 1000);
+        }
+        setTimeout(() => { window.location.href = 'index.html'; }, 2500);
+    </script>
+</body>
+</html>

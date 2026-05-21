@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F172A; --accent: #3B82F6; --success: #10B981;
+            --warning: #F59E0B; --danger: #EF4444; --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF; --text-primary: #1E293B;
+            --text-secondary: #64748B; --border: #E2E8F0;
+        }
+        body.dark { --bg-primary: #0F172A; --bg-secondary: #1E293B; --text-primary: #F1F5F9; --text-secondary: #94A3B8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        
+        .navbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #60A5FA); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.85rem; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent); color: white; }
+        .top-bar { display: flex; gap: 0.8rem; align-items: center; }
+        .clock { background: var(--bg-primary); padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.75rem; }
+        .theme-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 30px; cursor: pointer; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+        .card { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+        .card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+        
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; font-size: 0.85rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+        .btn-submit { width: 100%; padding: 0.8rem; background: var(--accent); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-submit:hover { transform: scale(1.02); }
+        
+        .rating-group { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .rating-star { font-size: 1.8rem; cursor: pointer; color: var(--border); transition: all 0.2s; }
+        .rating-star:hover, .rating-star.active { color: var(--warning); transform: scale(1.1); }
+        
+        .screenshot-preview { margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .preview-img { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; }
+        .remove-img { background: var(--danger); color: white; border: none; border-radius: 20px; padding: 0.2rem 0.5rem; font-size: 0.7rem; cursor: pointer; }
+        
+        .anonymous-toggle { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; cursor: pointer; }
+        .toggle-switch { width: 40px; height: 20px; background: var(--border); border-radius: 20px; position: relative; transition: all 0.3s; }
+        .toggle-switch.active { background: var(--success); }
+        .toggle-slider { width: 18px; height: 18px; background: white; border-radius: 50%; position: absolute; top: 1px; left: 1px; transition: all 0.3s; }
+        .toggle-switch.active .toggle-slider { left: 21px; }
+        
+        .filter-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .filter-btn { padding: 0.4rem 1rem; border: 1px solid var(--border); border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; background: var(--bg-primary); }
+        .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .stat-card { background: var(--bg-primary); padding: 1rem; border-radius: 16px; text-align: center; }
+        .stat-number { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+        .stat-label { font-size: 0.7rem; color: var(--text-secondary); }
+        
+        /* Feedback Item - Enhanced */
+        .feedback-item { padding: 1rem; background: var(--bg-primary); border-radius: 16px; margin-bottom: 1rem; transition: all 0.2s; }
+        .feedback-item:hover { transform: translateX(5px); }
+        .feedback-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
+        .feedback-type { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; }
+        .type-bug { background: var(--danger); color: white; }
+        .type-feature { background: var(--success); color: white; }
+        .type-location { background: var(--warning); color: var(--primary); }
+        .type-other { background: var(--accent); color: white; }
+        .feedback-rating { color: var(--warning); font-size: 0.8rem; }
+        
+        /* Status Badges */
+        .feedback-status { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 15px; }
+        .status-pending { background: var(--warning); color: var(--primary); }
+        .status-review { background: var(--accent); color: white; }
+        .status-resolved { background: var(--success); color: white; }
+        
+        /* Upvote/Downvote Buttons */
+        .vote-buttons { display: flex; gap: 0.5rem; align-items: center; }
+        .vote-btn { background: var(--bg-secondary); border: 1px solid var(--border); padding: 0.2rem 0.6rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.2rem; }
+        .vote-btn:hover { background: var(--accent); color: white; }
+        .vote-btn.upvoted { background: var(--success); color: white; border-color: var(--success); }
+        .vote-btn.downvoted { background: var(--danger); color: white; border-color: var(--danger); }
+        .vote-count { font-weight: 600; min-width: 25px; text-align: center; }
+        
+        /* Admin Reply Section */
+        .admin-reply { background: var(--bg-secondary); border-left: 3px solid var(--accent); padding: 0.8rem; margin-top: 0.8rem; border-radius: 12px; }
+        .admin-reply-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; font-size: 0.75rem; color: var(--accent); }
+        .admin-reply-text { font-size: 0.8rem; color: var(--text-primary); }
+        .reply-input { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .reply-input input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-primary); font-size: 0.8rem; }
+        .reply-btn { padding: 0.3rem 0.8rem; background: var(--accent); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 0.7rem; }
+        
+        .feedback-screenshot { margin-top: 0.5rem; }
+        .feedback-screenshot img { max-width: 100px; border-radius: 8px; cursor: pointer; }
+        
+        @media (max-width: 768px) { .navbar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div>CAMPUS <span style="color:var(--accent);">NAVIGATOR</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a><a href="chatbot.html">Chatbot</a><a href="roadmap.html">Roadmap</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="feedback.html" class="active">Feedback</a><a href="about.html">About</a>
+        </div>
+        <div class="top-bar"><div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div><button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button></div>
+    </nav>
+
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-number" id="totalFeedback">0</div><div class="stat-label">Total Feedback</div></div>
+            <div class="stat-card"><div class="stat-number" id="resolvedCount">0</div><div class="stat-label">Resolved</div></div>
+            <div class="stat-card"><div class="stat-number" id="pendingCount">0</div><div class="stat-label">Pending</div></div>
+            <div class="stat-card"><div class="stat-number" id="avgRating">0</div><div class="stat-label">Avg Rating</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalVotes">0</div><div class="stat-label">Total Votes</div></div>
+        </div>
+
+        <!-- Feedback Form Card -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-comment-dots"></i> Report an Issue / Give Feedback</div>
+            
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> Rate Your Experience</label>
+                    <div class="rating-group" id="ratingGroup">
+                        <i class="fas fa-star rating-star" data-rating="1"></i>
+                        <i class="fas fa-star rating-star" data-rating="2"></i>
+                        <i class="fas fa-star rating-star" data-rating="3"></i>
+                        <i class="fas fa-star rating-star" data-rating="4"></i>
+                        <i class="fas fa-star rating-star" data-rating="5"></i>
+                    </div>
+                    <input type="hidden" id="feedbackRating" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Issue Type</label>
+                    <select id="feedbackType" required>
+                        <option value="">Select an option</option>
+                        <option value="bug">🐛 Bug / Technical Issue</option>
+                        <option value="feature">💡 Feature Request / Suggestion</option>
+                        <option value="location">📍 Wrong Location / Navigation Error</option>
+                        <option value="other">📝 Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-heading"></i> Subject / Title</label>
+                    <input type="text" id="feedbackSubject" placeholder="Brief summary of your issue..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Detailed Description</label>
+                    <textarea id="feedbackMessage" rows="4" placeholder="Please describe the issue in detail..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-camera"></i> Attach Screenshot (Optional)</label>
+                    <input type="file" id="screenshotInput" accept="image/*" onchange="previewScreenshot(this)">
+                    <div class="screenshot-preview" id="screenshotPreview"></div>
+                </div>
+                
+                <div class="anonymous-toggle" onclick="toggleAnonymous()">
+                    <div class="toggle-switch" id="anonToggle">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span><i class="fas fa-user-secret"></i> Submit Anonymously</span>
+                </div>
+                
+                <div class="form-group" id="emailGroup">
+                    <label><i class="fas fa-envelope"></i> Your Email (Optional)</label>
+                    <input type="email" id="feedbackEmail" placeholder="We'll contact you if needed">
+                </div>
+                
+                <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+            </form>
+            <div id="successMsg" style="display:none; margin-top:1rem; padding:0.8rem; background:var(--success); color:white; border-radius:12px; text-align:center;">✅ Thank you! Your feedback has been submitted.</div>
+        </div>
+
+        <!-- Filter & Search -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-filter"></i> Filter Feedback</div>
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterFeedback('all')">All</button>
+                <button class="filter-btn" onclick="filterFeedback('bug')">🐛 Bug</button>
+                <button class="filter-btn" onclick="filterFeedback('feature')">💡 Feature</button>
+                <button class="filter-btn" onclick="filterFeedback('location')">📍 Location</button>
+                <button class="filter-btn" onclick="filterFeedback('other')">📝 Other</button>
+            </div>
+            <div class="form-group">
+                <input type="text" id="searchFeedback" placeholder="🔍 Search feedback..." onkeyup="searchFeedback()">
+            </div>
+        </div>
+
+        <!-- Recent Feedback List -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-history"></i> Recent Feedback <span style="font-size:0.7rem;">(👍 Upvote important issues)</span></div>
+            <div id="recentFeedback">
+                <p style="color:var(--text-secondary); text-align:center;">No feedback yet. Be the first!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let screenshotData = null;
+        let isAnonymous = false;
+        
+        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+        updateClock(); setInterval(updateClock,1000);
+        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+        
+        // Rating Stars
+        const stars = document.querySelectorAll('.rating-star');
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = this.getAttribute('data-rating');
+                document.getElementById('feedbackRating').value = rating;
+                stars.forEach(s => s.classList.remove('active'));
+                for(let i = 0; i < rating; i++) stars[i].classList.add('active');
+            });
+        });
+        
+        // Screenshot Upload
+        function previewScreenshot(input) {
+            const preview = document.getElementById('screenshotPreview');
+            preview.innerHTML = '';
+            if(input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    screenshotData = e.target.result;
+                    const img = document.createElement('img');
+                    img.src = screenshotData;
+                    img.className = 'preview-img';
+                    img.onclick = () => window.open(screenshotData);
+                    const removeBtn = document.createElement('button');
+                    removeBtn.innerHTML = '✕';
+                    removeBtn.className = 'remove-img';
+                    removeBtn.onclick = () => { screenshotData = null; preview.innerHTML = ''; };
+                    preview.appendChild(img);
+                    preview.appendChild(removeBtn);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Anonymous Toggle
+        function toggleAnonymous() {
+            isAnonymous = !isAnonymous;
+            const toggle = document.getElementById('anonToggle');
+            const emailGroup = document.getElementById('emailGroup');
+            if(isAnonymous) {
+                toggle.classList.add('active');
+                emailGroup.style.display = 'none';
+                document.getElementById('feedbackEmail').value = 'anonymous@campusnav.com';
+            } else {
+                toggle.classList.remove('active');
+                emailGroup.style.display = 'block';
+                document.getElementById('feedbackEmail').value = '';
+            }
+        }
+        
+        // Submit Feedback
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const feedback = {
+                id: Date.now(),
+                type: document.getElementById('feedbackType').value,
+                subject: document.getElementById('feedbackSubject').value,
+                message: document.getElementById('feedbackMessage').value,
+                rating: document.getElementById('feedbackRating').value,
+                email: document.getElementById('feedbackEmail').value || 'anonymous@campusnav.com',
+                screenshot: screenshotData,
+                date: new Date().toLocaleString(),
+                status: 'pending',
+                isAnonymous: isAnonymous,
+                upvotes: 0,
+                downvotes: 0,
+                userVote: null,
+                adminReplies: []
+            };
+            
+            if(!feedback.type || !feedback.subject || !feedback.message) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+            
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            feedbacks.unshift(feedback);
+            localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+            
+            document.getElementById('successMsg').style.display = 'block';
+            this.reset();
+            document.getElementById('feedbackRating').value = 0;
+            stars.forEach(s => s.classList.remove('active'));
+            screenshotData = null;
+            document.getElementById('screenshotPreview').innerHTML = '';
+            isAnonymous = false;
+            document.getElementById('anonToggle').classList.remove('active');
+            document.getElementById('emailGroup').style.display = 'block';
+            
+            setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
+            
+            displayFeedback();
+            updateStats();
+            
+            if('Notification' in window && Notification.permission === 'granted') {
+                new Notification('CAMPUS NAVIGATOR', { body: 'Thank you for your feedback! We appreciate it.' });
+            }
+        });
+        
+        // ========== VOTE FUNCTION ==========
+        function vote(feedbackId, voteType) {
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            const index = feedbacks.findIndex(f => f.id == feedbackId);
+            if(index !== -1) {
+                const f = feedbacks[index];
+                const previousVote = f.userVote;
+                
+                if(previousVote === voteType) {
+                    // Remove vote
+                    if(voteType === 'up') f.upvotes--;
+                    else f.downvotes--;
+                    f.userVote = null;
+                } else {
+                    // Change or add vote
+                    if(previousVote === 'up') f.upvotes--;
+                    else if(previousVote === 'down') f.downvotes--;
+                    
+                    if(voteType === 'up') f.upvotes++;
+                    else f.downvotes++;
+                    f.userVote = voteType;
+                }
+                
+                feedbacks[index] = f;
+                localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+                displayFeedback();
+                updateStats();
+            }
+        }
+        
+        // ========== ADMIN REPLY FUNCTION ==========
+        function addAdminReply(feedbackId) {
+            const replyInput = document.getElementById(`reply-input-${feedbackId}`);
+            const replyText = replyInput.value.trim();
+            if(!replyText) return;
+            
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            const index = feedbacks.findIndex(f => f.id == feedbackId);
+            if(index !== -1) {
+                const reply = {
+                    id: Date.now(),
+                    text: replyText,
+                    adminName: 'Campus Navigator Team',
+                    date: new Date().toLocaleString()
+                };
+                if(!feedbacks[index].adminReplies) feedbacks[index].adminReplies = [];
+                feedbacks[index].adminReplies.push(reply);
+                localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+                displayFeedback();
+            }
+        }
+        
+        // ========== UPDATE STATUS FUNCTION ==========
+        function updateStatus(feedbackId, newStatus) {
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            const index = feedbacks.findIndex(f => f.id == feedbackId);
+            if(index !== -1) {
+                feedbacks[index].status = newStatus;
+                localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+                displayFeedback();
+                updateStats();
+            }
+        }
+        
+        // Filter & Search
+        function filterFeedback(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayFeedback();
+        }
+        
+        function searchFeedback() {
+            searchTerm = document.getElementById('searchFeedback').value.toLowerCase();
+            displayFeedback();
+        }
+        
+        // Display Feedback with all new features
+        function displayFeedback() {
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            
+            let filtered = feedbacks.filter(f => {
+                if(currentFilter !== 'all' && f.type !== currentFilter) return false;
+                if(searchTerm && !f.subject.toLowerCase().includes(searchTerm) && !f.message.toLowerCase().includes(searchTerm)) return false;
+                return true;
+            });
+            
+            const typeClass = { 'bug':'type-bug', 'feature':'type-feature', 'location':'type-location', 'other':'type-other' };
+            const typeIcon = { 'bug':'🐛', 'feature':'💡', 'location':'📍', 'other':'📝' };
+            const statusClass = { 'pending':'status-pending', 'review':'status-review', 'resolved':'status-resolved' };
+            const statusText = { 'pending':'⏳ Pending', 'review':'🔄 In Review', 'resolved':'✅ Resolved' };
+            
+            const container = document.getElementById('recentFeedback');
+            if(filtered.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); text-align:center;">No feedback found</p>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(f => `
+                <div class="feedback-item">
+                    <div class="feedback-header">
+                        <span class="feedback-type ${typeClass[f.type]}">${typeIcon[f.type]} ${f.type.toUpperCase()}</span>
+                        <span class="feedback-rating">${'⭐'.repeat(f.rating || 0)}${'☆'.repeat(5 - (f.rating || 0))}</span>
+                        <div class="vote-buttons">
+                            <button class="vote-btn ${f.userVote === 'up' ? 'upvoted' : ''}" onclick="vote(${f.id}, 'up')">
+                                <i class="fas fa-thumbs-up"></i> <span class="vote-count">${f.upvotes || 0}</span>
+                            </button>
+                            <button class="vote-btn ${f.userVote === 'down' ? 'downvoted' : ''}" onclick="vote(${f.id}, 'down')">
+                                <i class="fas fa-thumbs-down"></i> <span class="vote-count">${f.downvotes || 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.5rem;">
+                        <strong>${f.subject}</strong>
+                        <span class="feedback-status ${statusClass[f.status]}" style="margin-left: 0.5rem;">${statusText[f.status]}</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.3rem;">${f.message}</div>
+                    ${f.screenshot ? `<div class="feedback-screenshot"><img src="${f.screenshot}" alt="screenshot" onclick="window.open('${f.screenshot}')"></div>` : ''}
+                    
+                    <!-- Admin Replies -->
+                    ${f.adminReplies && f.adminReplies.length > 0 ? f.adminReplies.map(reply => `
+                        <div class="admin-reply">
+                            <div class="admin-reply-header">
+                                <i class="fas fa-user-shield"></i> <strong>${reply.adminName}</strong> • ${reply.date}
+                            </div>
+                            <div class="admin-reply-text">${reply.text}</div>
+                        </div>
+                    `).join('') : ''}
+                    
+                    <!-- Add Reply (Admin only - demo) -->
+                    <div class="reply-input">
+                        <input type="text" id="reply-input-${f.id}" placeholder="Admin reply (demo)...">
+                        <button class="reply-btn" onclick="addAdminReply(${f.id})"><i class="fas fa-reply"></i> Reply</button>
+                    </div>
+                    
+                    <!-- Status Update (Admin only - demo) -->
+                    <div style="display: flex; gap: 0.3rem; margin-top: 0.5rem;">
+                        <button class="reply-btn" onclick="updateStatus(${f.id}, 'pending')" style="background: var(--warning);">⏳ Pending</button>
+                        <button class="reply-btn" onclick="updateStatus(${f.id}, 'review')" style="background: var(--accent);">🔄 Review</button>
+                        <button class="reply-btn" onclick="updateStatus(${f.id}, 'resolved')" style="background: var(--success);">✅ Resolved</button>
+                    </div>
+                    
+                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        📅 ${f.date} ${f.isAnonymous ? '• 🙈 Anonymous' : `• 📧 ${f.email}`}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update Statistics
+        function updateStats() {
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            let total = feedbacks.length;
+            let resolved = feedbacks.filter(f => f.status === 'resolved').length;
+            let pending = feedbacks.filter(f => f.status === 'pending').length;
+            let avgRating = feedbacks.reduce((sum, f) => sum + (parseInt(f.rating) || 0), 0) / (total || 1);
+            let totalVotes = feedbacks.reduce((sum, f) => sum + (f.upvotes || 0) + (f.downvotes || 0), 0);
+            
+            document.getElementById('totalFeedback').innerText = total;
+            document.getElementById('resolvedCount').innerText = resolved;
+            document.getElementById('pendingCount').innerText = pending;
+            document.getElementById('avgRating').innerText = avgRating.toFixed(1);
+            document.getElementById('totalVotes').innerText = totalVotes;
+        }
+        
+        displayFeedback();
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - About</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F172A; --accent: #3B82F6; --success: #10B981;
+            --warning: #F59E0B; --danger: #EF4444; --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF; --text-primary: #1E293B;
+            --text-secondary: #64748B; --border: #E2E8F0;
+        }
+        body.dark { --bg-primary: #0F172A; --bg-secondary: #1E293B; --text-primary: #F1F5F9; --text-secondary: #94A3B8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        
+        .navbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #60A5FA); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.85rem; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent); color: white; }
+        .top-bar { display: flex; gap: 0.8rem; align-items: center; }
+        .clock { background: var(--bg-primary); padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.75rem; }
+        .theme-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 30px; cursor: pointer; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+        .card { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+        .card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+        
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .feature { background: var(--bg-primary); padding: 1rem; border-radius: 16px; text-align: center; transition: all 0.2s; cursor: pointer; }
+        .feature:hover { transform: translateY(-3px); background: var(--accent); color: white; }
+        .feature i { font-size: 1.5rem; margin-bottom: 0.5rem; display: block; }
+        
+        /* FAQ Styles */
+        .faq-item { border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; }
+        .faq-question { padding: 1rem; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; border-radius: 12px; }
+        .faq-question:hover { background: var(--bg-primary); }
+        .faq-question i { transition: transform 0.3s; }
+        .faq-answer { padding: 0 1rem 1rem 1rem; display: none; color: var(--text-secondary); line-height: 1.6; }
+        .faq-answer.show { display: block; }
+        
+        .contact-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+        .contact-btn { background: var(--bg-primary); padding: 0.8rem 1.2rem; border-radius: 12px; text-decoration: none; color: var(--text-primary); display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; cursor: pointer; }
+        .contact-btn:hover { background: var(--accent); color: white; transform: translateY(-2px); }
+        
+        .version { text-align: center; color: var(--text-secondary); margin-top: 1rem; font-size: 0.75rem; }
+        
+        @media (max-width: 768px) { .navbar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div>CAMPUS <span style="color:var(--accent);">NAVIGATOR</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a><a href="chatbot.html">Chatbot</a><a href="roadmap.html">Roadmap</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="feedback.html">Feedback</a><a href="about.html" class="active">About</a>
+        </div>
+        <div class="top-bar"><div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div><button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button></div>
+    </nav>
+
+    <div class="container">
+        <!-- App Overview -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-info-circle"></i> About CAMPUS NAVIGATOR</div>
+            <p>CAMPUS NAVIGATOR is an <strong>AI-powered smart campus navigation system</strong> designed to help students, staff, and visitors find their way around the college campus efficiently.</p>
+            <p style="margin-top: 0.5rem;">With voice-guided directions, real-time crowd updates, and an intuitive interface, navigating your campus has never been easier!</p>
+        </div>
+
+        <!-- Key Features -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-star"></i> Key Features</div>
+            <div class="feature-grid">
+                <div class="feature" onclick="location.href='chatbot.html'"><i class="fas fa-microphone-alt"></i> Voice Input/Output</div>
+                <div class="feature" onclick="location.href='roadmap.html'"><i class="fas fa-route"></i> Smart Routing</div>
+                <div class="feature" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> Dark Mode</div>
+                <div class="feature" onclick="alert('Multi-language support coming soon!')"><i class="fas fa-language"></i> Multi-Language</div>
+                <div class="feature" onclick="location.href='index.html'"><i class="fas fa-chart-line"></i> Analytics Dashboard</div>
+                <div class="feature" onclick="location.href='index.html'"><i class="fas fa-history"></i> Route History</div>
+                <div class="feature" onclick="alert('Allow notifications for updates!')"><i class="fas fa-bell"></i> Push Notifications</div>
+                <div class="feature" onclick="alert('Profile feature coming soon!')"><i class="fas fa-user"></i> User Profile</div>
+                <div class="feature" onclick="location.href='index.html'"><i class="fas fa-location-dot"></i> Nearby Places</div>
+                <div class="feature" onclick="location.href='roadmap.html'"><i class="fas fa-share-alt"></i> Share Route</div>
+                <div class="feature" onclick="location.href='feedback.html'"><i class="fas fa-comment-dots"></i> Feedback System</div>
+                <div class="feature" onclick="location.href='emergency.html'"><i class="fas fa-ambulance"></i> Emergency Help</div>
+            </div>
+        </div>
+
+        <!-- FAQ / Help Center -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-question-circle"></i> Frequently Asked Questions</div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-map"></i> How do I navigate to a location?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Simply go to the <strong>Roadmap page</strong>, select your starting point and destination, then click "Generate Roadmap". You'll get step-by-step directions with estimated time and distance.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-microphone"></i> How does voice navigation work?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Click the microphone button in the <strong>Chatbot page</strong> and speak your destination (e.g., "Take me to AI Zone"). The system will understand and show you the route with voice guidance.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-building"></i> Which buildings are covered?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <strong>SET Block:</strong> All 11 floors with labs, classrooms, zones (AI, SILICON, CODING, APPLE)<br>
+                    <strong>Academic Block:</strong> Library (Ground & 1st), Lecture Hall (6th floor)<br>
+                    <strong>Other:</strong> Cafe Dimora, Renu's Canteen, Workshop, Hospital
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-moon"></i> Can I change to Dark Mode?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Yes! Click the <strong>"Dark" button</strong> in the top-right corner of any page. Your preference will be saved for future visits.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-bell"></i> How do I get notifications?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Click the <strong>bell icon (🔔)</strong> in the top bar and allow notifications when prompted. You'll receive updates about crowd levels and important announcements.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-chart-line"></i> Where can I see my route history?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Your route history is displayed on the <strong>Home page</strong> under "Recent Searches" and "Your Stats" section. You can also clear history using the "Clear History" button.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-ambulance"></i> What should I do in an emergency?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Go to the <strong>Emergency page</strong> from the navbar. You'll find emergency contact numbers (Security, Medical, Fire, Police) and direct navigation to the nearest hospital, security office, or exit.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span><i class="fas fa-comment"></i> How do I report an issue or give feedback?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Visit the <strong>Feedback page</strong> and fill out the form. You can rate your experience, attach screenshots, and submit anonymously. Your feedback helps us improve!
+                </div>
+            </div>
+        </div>
+
+        <!-- Campus Covered -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-map-marked-alt"></i> Campus Covered</div>
+            <p><strong>🏢 SET Block:</strong> 11 floors with AI Zone, SILICON Zone, CODING Zone, APPLE Zone, labs, classrooms, exam cell, seminar hall, dean office, HOD room</p>
+            <p style="margin-top: 0.5rem;"><strong>📚 Academic Block:</strong> Library (Ground & 1st floor), Lecture Hall (6th floor), Medical facilities</p>
+            <p style="margin-top: 0.5rem;"><strong>📍 Other Locations:</strong> Cafe Dimora, Renu's Canteen, MFC Coffee, Mechanical Workshop, Medical Hospital</p>
+            <p style="margin-top: 0.5rem;"><strong>🚻 Amenities:</strong> Restrooms (Male/Female/Staff) on every floor, Elevators, Stairs</p>
+        </div>
+
+        <!-- Contact / Support -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-headset"></i> Need Help?</div>
+            <p>If you face any issues or have suggestions, feel free to reach out!</p>
+            <div class="contact-buttons">
+                <div class="contact-btn" onclick="location.href='feedback.html'"><i class="fas fa-comment-dots"></i> Submit Feedback</div>
+                <div class="contact-btn" onclick="alert('Email: support@campusnavigator.com')"><i class="fas fa-envelope"></i> Email Support</div>
+                <div class="contact-btn" onclick="alert('Call: 1800-123-4567')"><i class="fas fa-phone-alt"></i> Call Help Desk</div>
+            </div>
+        </div>
+
+        <!-- Version Info -->
+        <div class="version">
+            <i class="fas fa-copyright"></i> 2024 CAMPUS NAVIGATOR | Version 3.0 | Professional Edition
+        </div>
+    </div>
+
+    <script>
+        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+        updateClock(); setInterval(updateClock,1000);
+        
+        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+        
+        // Toggle FAQ answers
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('.fa-chevron-down');
+            answer.classList.toggle('show');
+            if(icon) {
+                icon.style.transform = answer.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+    </script>
+</body>
+</html>

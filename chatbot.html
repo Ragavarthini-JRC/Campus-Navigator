@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS NAVIGATOR - Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0F172A; --primary-light: #1E293B; --accent: #3B82F6;
+            --accent-light: #60A5FA; --success: #10B981; --warning: #F59E0B;
+            --danger: #EF4444; --bg-primary: #F8FAFC; --bg-secondary: #FFFFFF;
+            --text-primary: #1E293B; --text-secondary: #64748B; --border: #E2E8F0;
+        }
+        body.dark { --bg-primary: #0F172A; --bg-secondary: #1E293B; --text-primary: #F1F5F9; --text-secondary: #94A3B8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        
+        .navbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #60A5FA); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.85rem; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent); color: white; }
+        .top-bar { display: flex; gap: 0.8rem; align-items: center; }
+        .clock { background: var(--bg-primary); padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.75rem; }
+        .theme-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 30px; cursor: pointer; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+        .chat-card { background: var(--bg-secondary); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border); }
+        .chat-header { text-align: center; margin-bottom: 1rem; }
+        .chat-header h2 { color: var(--accent); font-size: 1.5rem; }
+        .chat-subtitle { color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.3rem; }
+        
+        .weather-bar { background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; }
+        
+        .voice-bar { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .voice-btn { background: var(--accent); color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; transition: all 0.2s; }
+        .voice-btn:hover { transform: scale(1.02); background: var(--accent-light); }
+        
+        .chat-messages { height: 400px; overflow-y: auto; padding: 1rem; background: var(--bg-primary); border-radius: 20px; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+        .message { display: flex; margin-bottom: 0.5rem; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .user-message { justify-content: flex-end; }
+        .bot-message { justify-content: flex-start; }
+        .message-bubble { max-width: 75%; padding: 0.8rem 1.2rem; border-radius: 20px; font-size: 0.9rem; position: relative; }
+        .user-message .message-bubble { background: var(--accent); color: white; border-bottom-right-radius: 5px; }
+        .bot-message .message-bubble { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+        .message-time { font-size: 0.6rem; margin-top: 0.2rem; opacity: 0.7; display: block; }
+        
+        .typing-indicator { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--bg-secondary); border-radius: 20px; width: fit-content; border: 1px solid var(--border); }
+        .typing-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        .typing-text { font-size: 0.75rem; color: var(--text-secondary); margin-left: 0.3rem; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+        
+        .chat-input-area { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .chat-input { flex: 1; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 30px; background: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+        .send-btn { background: var(--accent); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 30px; cursor: pointer; transition: all 0.2s; }
+        .send-btn:hover { transform: scale(1.02); background: var(--accent-light); }
+        
+        .quick-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .suggestion { background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; border: 1px solid var(--border); }
+        .suggestion:hover { background: var(--accent); color: white; border-color: var(--accent); transform: translateY(-2px); }
+        
+        .emoji-suggestions { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+        .emoji-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.3rem 0.6rem; border-radius: 20px; cursor: pointer; font-size: 1rem; transition: all 0.2s; }
+        .emoji-btn:hover { background: var(--accent); transform: scale(1.1); }
+        
+        .chat-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1rem; }
+        .action-btn { background: var(--bg-primary); border: 1px solid var(--border); padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; transition: all 0.2s; }
+        .action-btn:hover { background: var(--accent); color: white; }
+        
+        @media (max-width: 768px) { .navbar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div>CAMPUS <span style="color:var(--accent);">NAVIGATOR</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a><a href="chatbot.html" class="active">Chatbot</a><a href="roadmap.html">Roadmap</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="feedback.html">Feedback</a><a href="about.html">About</a>
+        </div>
+        <div class="top-bar"><div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div><button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button></div>
+    </nav>
+
+    <div class="container">
+        <div class="chat-card">
+            <div class="chat-header">
+                <h2><i class="fas fa-map-marked-alt"></i> Your Campus, Your Way</h2>
+                <div class="chat-subtitle">✨ Smart Navigation | Real-time Guidance | 24/7 Support ✨</div>
+            </div>
+            
+            <!-- Weather Info Bar -->
+            <div class="weather-bar" id="weatherBar">
+                <span><i class="fas fa-cloud-sun"></i> Loading weather...</span>
+                <span><i class="fas fa-temperature-low"></i> <span id="temp">--</span>°C</span>
+            </div>
+            
+            <!-- Voice Control Bar - FIXED -->
+            <div class="voice-bar">
+                <button class="voice-btn" id="voiceInputBtn"><i class="fas fa-microphone"></i> Speak Now</button>
+                <button class="voice-btn" id="voiceToggleBtn"><i class="fas fa-volume-up"></i> Voice: ON</button>
+            </div>
+            
+            <!-- Chat Actions -->
+            <div class="chat-actions">
+                <button class="action-btn" onclick="clearChat()"><i class="fas fa-trash"></i> Clear Chat</button>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-bubble">
+                        👋 <span id="greetingText"></span> Welcome to <strong>Your Campus, Your Way</strong>!<br>
+                        I'm here to help you navigate the campus.<br>
+                        Ask me things like:<br>
+                        • "Where is AI Zone?"<br>
+                        • "Take me to Library"<br>
+                        • "How crowded is canteen?"<br>
+                        • "What's the weather?"
+                        <span class="message-time" id="initTime">Just now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Emoji Suggestions -->
+            <div class="emoji-suggestions">
+                <button class="emoji-btn" onclick="addEmoji('😊')">😊</button>
+                <button class="emoji-btn" onclick="addEmoji('👍')">👍</button>
+                <button class="emoji-btn" onclick="addEmoji('🙏')">🙏</button>
+                <button class="emoji-btn" onclick="addEmoji('😂')">😂</button>
+                <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+                <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+                <button class="emoji-btn" onclick="addEmoji('🔥')">🔥</button>
+                <button class="emoji-btn" onclick="addEmoji('📍')">📍</button>
+                <button class="emoji-btn" onclick="addEmoji('🗺️')">🗺️</button>
+            </div>
+            
+            <!-- Quick Suggestions -->
+            <div class="quick-suggestions">
+                <div class="suggestion" onclick="sendQuick('Where is AI Zone?')">🤖 AI Zone</div>
+                <div class="suggestion" onclick="sendQuick('Take me to Library')">📚 Library</div>
+                <div class="suggestion" onclick="sendQuick('Nearest canteen')">🍔 Canteen</div>
+                <div class="suggestion" onclick="sendQuick('Exam Cell location')">📝 Exam Cell</div>
+                <div class="suggestion" onclick="sendQuick('Crowd status')">📊 Crowd Status</div>
+                <div class="suggestion" onclick="sendQuick('Weather')">🌤️ Weather</div>
+                <div class="suggestion" onclick="sendQuick('Emergency help')">🆘 Emergency</div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let voiceEnabled = true;
+        let recognition = null;
+        
+        // Time-based greeting
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if(hour < 12) return "Good morning! 🌅";
+            if(hour < 18) return "Good afternoon! ☀️";
+            return "Good evening! 🌙";
+        }
+        document.getElementById('greetingText').innerHTML = getGreeting();
+        document.getElementById('initTime').innerHTML = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+        updateClock(); setInterval(updateClock,1000);
+        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+        
+        // Weather
+        function updateWeather() {
+            const conditions = ['☀️ Sunny', '⛅ Partly Cloudy', '🌤️ Mostly Sunny', '☁️ Cloudy', '🌧️ Rainy'];
+            const temps = [28, 29, 30, 27, 31];
+            const randomIndex = Math.floor(Math.random() * conditions.length);
+            document.getElementById('weatherBar').innerHTML = `
+                <span><i class="fas fa-cloud-sun"></i> ${conditions[randomIndex]}</span>
+                <span><i class="fas fa-temperature-low"></i> ${temps[randomIndex]}°C</span>
+                <span><i class="fas fa-tint"></i> ${Math.floor(Math.random() * 60 + 40)}% Humidity</span>
+            `;
+        }
+        updateWeather();
+        setInterval(updateWeather, 300000);
+        
+        // Chat History
+        function loadChatHistory() {
+            const history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            const messagesDiv = document.getElementById('chatMessages');
+            if(history.length > 0) {
+                messagesDiv.innerHTML = '';
+                history.forEach(msg => {
+                    addMessageToUI(msg.text, msg.isUser, msg.time);
+                });
+            }
+        }
+        
+        function saveToHistory(text, isUser) {
+            let history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            history.push({ text: text, isUser: isUser, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            if(history.length > 50) history = history.slice(-50);
+            localStorage.setItem('chatHistory', JSON.stringify(history));
+        }
+        
+        function clearChat() {
+            if(confirm('Clear all chat messages?')) {
+                localStorage.removeItem('chatHistory');
+                document.getElementById('chatMessages').innerHTML = `
+                    <div class="message bot-message">
+                        <div class="message-bubble">
+                            👋 ${getGreeting()} Chat cleared! How can I help you today?
+                            <span class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function addEmoji(emoji) {
+            const input = document.getElementById('chatInput');
+            input.value += emoji;
+            input.focus();
+        }
+        
+        function addMessageToUI(text, isUser, time) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            const timeStr = time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            if(isUser) {
+                messageDiv.innerHTML = `<div class="message-bubble">${text}<span class="message-time">${timeStr}</span></div>`;
+            } else {
+                messageDiv.innerHTML = `<div class="message-bubble">${text}<span class="message-time">${timeStr}</span></div>`;
+            }
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function addMessage(text, isUser) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            addMessageToUI(text, isUser, time);
+            saveToHistory(text, isUser);
+        }
+        
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <span class="typing-text">Getting directions for you...</span>
+                </div>
+            `;
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            const typing = document.getElementById('typingIndicator');
+            if(typing) typing.remove();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if(!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            setTimeout(() => {
+                hideTypingIndicator();
+                processQuery(message);
+            }, 500);
+        }
+        
+        function sendQuick(msg) {
+            addMessage(msg, true);
+            showTypingIndicator();
+            setTimeout(() => {
+                hideTypingIndicator();
+                processQuery(msg);
+            }, 500);
+        }
+        
+        function speak(text) {
+            if(voiceEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.rate = 1;
+                speech.pitch = 1;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+        
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('voiceToggleBtn');
+            btn.innerHTML = voiceEnabled ? '<i class="fas fa-volume-up"></i> Voice: ON' : '<i class="fas fa-volume-mute"></i> Voice: OFF';
+        }
+        
+        // ========== FIXED VOICE INPUT ==========
+        function startVoiceInput() {
+            // Check if browser supports speech recognition
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Sorry, your browser does not support voice input. Please use Chrome browser.');
+                return;
+            }
+            
+            // Create recognition object
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            // Configure
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            // Show listening status
+            addMessage("🎧 Listening... Speak now", false);
+            
+            // Start listening
+            recognition.start();
+            
+            // When speech is detected
+            recognition.onresult = function(event) {
+                const spokenText = event.results[0][0].transcript;
+                addMessage(spokenText, true);
+                processQuery(spokenText);
+            };
+            
+            // When error occurs
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                let errorMsg = "Sorry, I couldn't hear you. ";
+                if(event.error === 'no-speech') {
+                    errorMsg += "No speech detected. Please try again.";
+                } else if(event.error === 'audio-capture') {
+                    errorMsg += "No microphone found. Please check your microphone.";
+                } else if(event.error === 'not-allowed') {
+                    errorMsg += "Microphone access denied. Please allow microphone permission.";
+                } else {
+                    errorMsg += "Please try again.";
+                }
+                addMessage(errorMsg, false);
+            };
+            
+            // When speech ends
+            recognition.onend = function() {
+                console.log('Speech recognition ended');
+                recognition = null;
+            };
+        }
+        
+        // Crowd status
+        function getCrowdStatus() {
+            const statuses = [
+                { place: "Canteen", level: "🟡 Medium" },
+                { place: "Library", level: "🟢 Low" },
+                { place: "AI Zone", level: "🔴 High" },
+                { place: "Parking", level: "🟢 Low" },
+                { place: "Cafe Dimora", level: "🟡 Medium" }
+            ];
+            const random = statuses[Math.floor(Math.random() * statuses.length)];
+            return `📊 ${random.place}: ${random.level}`;
+        }
+        
+        // Process user query
+        function processQuery(q) {
+            let l = q.toLowerCase();
+            let r = '';
+            
+            if(l.includes('ai zone')) {
+                r = "📍 AI Zone is on the 6th floor of SET Block. Take elevator to floor 6, then turn left. You'll find AI Zone next to SILICON Zone.";
+                speak(r);
+                addMessage(r + '<br><br><button onclick="gotoRoadmap(\'AI Zone\')" style="margin-top:8px;padding:6px 12px;background:#3B82F6;color:white;border:none;border-radius:20px;cursor:pointer;">🗺️ Show Roadmap</button>', false);
+            }
+            else if(l.includes('library')) {
+                r = "📚 Library is located in the Academic/Admin Block on Ground floor and 1st floor. Open 8 AM - 8 PM.";
+                speak(r);
+                addMessage(r + '<br><br><button onclick="gotoRoadmap(\'Library\')" style="margin-top:8px;padding:6px 12px;background:#3B82F6;color:white;border:none;border-radius:20px;cursor:pointer;">🗺️ Show Roadmap</button>', false);
+            }
+            else if(l.includes('canteen') || l.includes('food')) {
+                r = "🍔 There are two canteens: Cafe Dimora near Academic Block, and Renu's Canteen near SET Block.";
+                speak(r);
+                addMessage(r, false);
+            }
+            else if(l.includes('exam cell')) {
+                r = "📝 Exam Cell is on the 3rd floor of SET Block, near the CSE lab.";
+                speak(r);
+                addMessage(r + '<br><br><button onclick="gotoRoadmap(\'Exam Cell\')" style="margin-top:8px;padding:6px 12px;background:#3B82F6;color:white;border:none;border-radius:20px;cursor:pointer;">🗺️ Show Roadmap</button>', false);
+            }
+            else if(l.includes('crowd')) {
+                r = getCrowdStatus();
+                speak(r);
+                addMessage(r, false);
+            }
+            else if(l.includes('weather')) {
+                const weatherText = document.getElementById('weatherBar').innerText;
+                r = `🌤️ Current weather: ${weatherText}`;
+                speak(r);
+                addMessage(r, false);
+            }
+            else if(l.includes('emergency') || l.includes('help')) {
+                r = "🆘 EMERGENCY: Campus Security: 1800-123-4567, Medical: 102, Fire: 101, Police: 100";
+                speak(r);
+                addMessage(r + '<br><br><button onclick="gotoEmergency()" style="margin-top:8px;padding:6px 12px;background:#EF4444;color:white;border:none;border-radius:20px;cursor:pointer;">🚨 Go to Emergency Page</button>', false);
+            }
+            else if(l.includes('hello') || l.includes('hi') || l.includes('hey')) {
+                r = `👋 ${getGreeting()}! How can I help you today? You can ask me about locations, crowd status, weather, or emergency help.`;
+                speak(r);
+                addMessage(r, false);
+            }
+            else {
+                r = "I can help you find: AI Zone, Library, Exam Cell, Canteen, Weather, Crowd Status, or Emergency help. Try asking 'Where is AI Zone?'";
+                speak(r);
+                addMessage(r, false);
+            }
+        }
+        
+        function gotoRoadmap(dest) {
+            localStorage.setItem('navDestination', dest);
+            window.location.href = 'roadmap.html';
+        }
+        
+        function gotoEmergency() {
+            window.location.href = 'emergency.html';
+        }
+        
+        // Attach voice button event
+        document.getElementById('voiceInputBtn').addEventListener('click', startVoiceInput);
+        document.getElementById('voiceToggleBtn').addEventListener('click', toggleVoice);
+        
+        // Load chat history on page load
+        loadChatHistory();
+    </script>
+</body>
+</html>
