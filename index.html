@@ -59,10 +59,6 @@
         .nearby-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; background: var(--bg-primary); border-radius: 12px; cursor: pointer; transition: all 0.2s; }
         .nearby-item:hover { background: var(--accent); color: white; transform: translateX(5px); }
         
-        .popular-list { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-        .popular-item { background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; border: 1px solid var(--border); }
-        .popular-item:hover { background: var(--accent); color: white; transform: translateY(-2px); }
-        
         .share-group { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
         .share-btn { flex: 1; padding: 0.6rem; border: none; border-radius: 10px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.2s; }
         .share-btn.whatsapp { background: #25D366; color: white; }
@@ -94,297 +90,222 @@
         .form-group { margin-bottom: 0.8rem; }
         .form-group input { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
         
-        @media (max-width: 768px) { .nav-container { flex-direction: column; } .grid-2 { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { 
+            .nav-container { flex-direction: column; } 
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.5rem; }
+        }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="index.html" class="logo"><div class="logo-icon">🏫</div><span>CAMPUS <span style="color: var(--accent);">NAVIGATOR</span></span></a>
-            <div class="nav-links">
-                <a href="index.html" class="active">Home</a>
-                <a href="chatbot.html">Chatbot</a>
-                <a href="roadmap.html">Roadmap</a>
-                <a href="emergency.html">Emergency</a>
-                <a href="feedback.html">Feedback</a>
-                <a href="about.html">About</a>
+<script>
+// Check if user is logged in
+const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+if (!currentUser) {
+    window.location.href = 'login.html';
+}
+</script>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo"><div class="logo-icon">🏫</div><span>CAMPUS <span style="color: var(--accent);">NAVIGATOR</span></span></a>
+        <div class="nav-links">
+            <a href="index.html" class="active" data-lang="home">Home</a>
+            <a href="chatbot.html" data-lang="chatbot">Chatbot</a>
+            <a href="roadmap.html" data-lang="roadmap">Roadmap</a>
+            <a href="emergency.html" data-lang="emergency">Emergency</a>
+            <a href="feedback.html" data-lang="feedback">Feedback</a>
+            <a href="about.html" data-lang="about">About</a>
+        </div>
+        <div class="top-bar">
+            <div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div>
+            <select class="lang-select" id="langSelect">
+                <option value="en">🇬🇧 English</option>
+                <option value="ta">🇮🇳 தமிழ்</option>
+                <option value="hi">🇮🇳 हिन्दी</option>
+            </select>
+            <button class="theme-btn" onclick="toggleDarkMode()" data-lang="dark">Dark</button>
+            <button class="auth-btn" id="authBtn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span id="authText">Logout</span></button>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="hero">
+        <h1 data-lang="welcome">Welcome to CAMPUS NAVIGATOR</h1>
+        <p data-lang="tagline">Your AI-powered smart campus navigation assistant</p>
+        <div class="search-wrapper">
+            <div class="search-box">
+                <input type="text" id="searchInput" data-lang="searchPlaceholder" placeholder="Search destination... (AI Zone, Library)">
+                <button onclick="searchLocation()"><i class="fas fa-search"></i></button>
             </div>
-            <div class="top-bar">
-                <div class="clock"><i class="far fa-calendar-alt"></i> <span id="datetime">--</span></div>
-                <select class="lang-select" id="langSelect" onchange="changeLanguage()">
-                    <option value="en">🇬🇧 English</option>
-                    <option value="ta">🇮🇳 தமிழ்</option>
-                    <option value="hi">🇮🇳 हिन्दी</option>
-                </select>
-                <button class="theme-btn" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> Dark</button>
-                <button class="auth-btn" id="authBtn" onclick="openAuthModal()"><i class="fas fa-user"></i> <span id="authText">Login</span></button>
-            </div>
+            <div id="autocompleteList" style="position:absolute; top:100%; left:0; right:0; background:var(--bg-secondary); border-radius:12px; margin-top:5px; display:none; z-index:100; box-shadow:var(--card-shadow);"></div>
         </div>
-    </nav>
+    </div>
 
-    <div class="container">
-        <div class="hero">
-            <h1 id="welcomeText">Welcome to CAMPUS NAVIGATOR</h1>
-            <p id="taglineText">Your AI-powered smart campus navigation assistant</p>
-            <div class="search-wrapper">
-                <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Search destination... (AI Zone, Library)">
-                    <button onclick="searchLocation()"><i class="fas fa-search"></i></button>
-                </div>
-                <div id="autocompleteList" style="position:absolute; top:100%; left:0; right:0; background:var(--bg-secondary); border-radius:12px; margin-top:5px; display:none; z-index:100; box-shadow:var(--card-shadow);"></div>
-            </div>
-        </div>
+    <div class="quick-actions">
+        <div class="quick-chip" onclick="navigateTo('AI Zone')" data-lang="aiZone">🤖 AI Zone</div>
+        <div class="quick-chip" onclick="navigateTo('Library')" data-lang="library">📚 Library</div>
+        <div class="quick-chip" onclick="navigateTo('Cafe Dimora')" data-lang="cafe">☕ Cafe</div>
+        <div class="quick-chip" onclick="navigateTo('Exam Cell')" data-lang="examCell">📝 Exam Cell</div>
+        <div class="quick-chip" onclick="window.location.href='emergency.html'" data-lang="emergencyBtn">🆘 Emergency</div>
+        <div class="quick-chip" onclick="window.location.href='feedback.html'" data-lang="feedback">💬 Feedback</div>
+    </div>
 
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-            <div class="quick-chip" onclick="navigateTo('AI Zone')">🤖 AI Zone</div>
-            <div class="quick-chip" onclick="navigateTo('Library')">📚 Library</div>
-            <div class="quick-chip" onclick="navigateTo('Cafe Dimora')">☕ Cafe</div>
-            <div class="quick-chip" onclick="navigateTo('Exam Cell')">📝 Exam Cell</div>
-            <div class="quick-chip" onclick="window.location.href='emergency.html'">🆘 Emergency</div>
-            <div class="quick-chip" onclick="window.location.href='feedback.html'">💬 Feedback</div>
-        </div>
+    <div class="tip-card">
+        <i class="fas fa-lightbulb"></i> <span id="tipText" data-lang="tipOfDay">💡 Tip of the Day</span>
+    </div>
 
-        <!-- Tip of the Day - NEW -->
-        <div class="tip-card" id="tipCard">
-            <i class="fas fa-lightbulb"></i> <span id="tipText">💡 Use voice commands to quickly find locations! Click the microphone in Chatbot.</span>
-        </div>
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-number" id="routeCount">0</div><div class="stat-label" data-lang="routes">Routes</div></div>
+        <div class="stat-card"><div class="stat-number" id="savedCount">0</div><div class="stat-label" data-lang="places">Places</div></div>
+        <div class="stat-card"><div class="stat-number" id="feedbackCount">0</div><div class="stat-label" data-lang="feedbacks">Feedbacks</div></div>
+    </div>
 
-        <!-- Stats Row -->
-        <div class="stats-row">
-            <div class="stat-card"><div class="stat-number" id="routeCount">20</div><div class="stat-label" id="routesLabel">Routes</div></div>
-            <div class="stat-card"><div class="stat-number" id="savedCount">7</div><div class="stat-label" id="placesLabel">Places</div></div>
-            <div class="stat-card"><div class="stat-number" id="feedbackCount">0</div><div class="stat-label" id="feedbacksLabel">Feedbacks</div></div>
-        </div>
-
-        <div class="grid-2">
-            <!-- Share Route Card -->
-            <div class="card">
-                <div class="card-header"><i class="fas fa-share-alt"></i> <span id="shareTitle">Share Your Route</span></div>
-                <div class="share-group">
-                    <button class="share-btn whatsapp" onclick="shareRoute('whatsapp')"><i class="fab fa-whatsapp"></i> <span id="whatsappText">WhatsApp</span></button>
-                    <button class="share-btn email" onclick="shareRoute('email')"><i class="fas fa-envelope"></i> <span id="emailText">Email</span></button>
-                    <button class="share-btn copy" onclick="shareRoute('copy')"><i class="fas fa-copy"></i> <span id="copyText">Copy</span></button>
-                </div>
-            </div>
-            
-            <!-- Live Crowd Status Card -->
-            <div class="card">
-                <div class="card-header"><i class="fas fa-users"></i> <span id="crowdTitle">Live Crowd Status</span></div>
-                <div id="crowdMessage" style="font-size: 0.8rem; margin-bottom: 0.5rem;">📊 Library: 🟢 Low | Canteen: 🟡 Medium | Parking: 🟢 Low</div>
-                <div class="crowd-bar">
-                    <div class="crowd-level crowd-low" style="width: 30%;"></div>
-                    <div class="crowd-level crowd-medium" style="width: 40%;"></div>
-                    <div class="crowd-level crowd-high" style="width: 30%;"></div>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.7rem;">
-                    <span>🟢 <span id="lowText">Low</span></span>
-                    <span>🟡 <span id="mediumText">Medium</span></span>
-                    <span>🔴 <span id="highText">High</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Popular Destinations - NEW -->
+    <div class="grid-2">
         <div class="card">
-            <div class="card-header"><i class="fas fa-fire"></i> <span id="popularTitle">🔥 Popular Destinations</span></div>
-            <div class="popular-list">
-                <div class="popular-item" onclick="navigateTo('AI Zone')">🤖 AI Zone</div>
-                <div class="popular-item" onclick="navigateTo('SILICON Zone')">💻 SILICON Zone</div>
-                <div class="popular-item" onclick="navigateTo('CODING Zone')">⚡ CODING Zone</div>
-                <div class="popular-item" onclick="navigateTo('APPLE Zone')">🍎 APPLE Zone</div>
-                <div class="popular-item" onclick="navigateTo('Library')">📚 Library</div>
-                <div class="popular-item" onclick="navigateTo('Cafe Dimora')">☕ Cafe Dimora</div>
-                <div class="popular-item" onclick="navigateTo('Renu\'s Canteen')">🍛 Renu's Canteen</div>
-                <div class="popular-item" onclick="navigateTo('Seminar Hall')">🎤 Seminar Hall</div>
+            <div class="card-header"><i class="fas fa-share-alt"></i> <span data-lang="shareRoute">Share Your Route</span></div>
+            <div class="share-group">
+                <button class="share-btn whatsapp" onclick="shareRoute('whatsapp')"><i class="fab fa-whatsapp"></i> <span data-lang="whatsapp">WhatsApp</span></button>
+                <button class="share-btn email" onclick="shareRoute('email')"><i class="fas fa-envelope"></i> <span data-lang="email">Email</span></button>
+                <button class="share-btn copy" onclick="shareRoute('copy')"><i class="fas fa-copy"></i> <span data-lang="copy">Copy</span></button>
             </div>
         </div>
-
-        <!-- Nearby Places Card -->
+        
         <div class="card">
-            <div class="card-header"><i class="fas fa-location-dot"></i> <span id="nearbyTitle">Nearby Places</span> <span style="font-size: 0.7rem; color: var(--text-secondary);">(Click to navigate)</span></div>
-            <div class="nearby-list">
-                <div class="nearby-item" onclick="navigateTo('Cafe Dimora')"><span><i class="fas fa-mug-hot"></i> Cafe Dimora</span><span>50m <i class="fas fa-arrow-right"></i></span></div>
-                <div class="nearby-item" onclick="navigateTo('Restroom')"><span><i class="fas fa-restroom"></i> Restroom</span><span>20m <i class="fas fa-arrow-right"></i></span></div>
-                <div class="nearby-item" onclick="navigateTo('Library')"><span><i class="fas fa-book"></i> Library</span><span>100m <i class="fas fa-arrow-right"></i></span></div>
-                <div class="nearby-item" onclick="navigateTo('Renu\'s Canteen')"><span><i class="fas fa-utensils"></i> Renu's Canteen</span><span>80m <i class="fas fa-arrow-right"></i></span></div>
-                <div class="nearby-item" onclick="navigateTo('AI Zone')"><span><i class="fas fa-microchip"></i> AI Zone</span><span>200m <i class="fas fa-arrow-right"></i></span></div>
+            <div class="card-header"><i class="fas fa-users"></i> <span data-lang="liveCrowd">Live Crowd Status</span></div>
+            <div id="crowdMessage" style="font-size: 0.8rem; margin-bottom: 0.5rem;">📊 Library: 🟢 Low | Canteen: 🟡 Medium | AI Zone: 🔴 High</div>
+            <div class="crowd-bar">
+                <div class="crowd-level crowd-low" style="width: 30%;"></div>
+                <div class="crowd-level crowd-medium" style="width: 40%;"></div>
+                <div class="crowd-level crowd-high" style="width: 30%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.7rem;">
+                <span>🟢 <span data-lang="low">Low</span></span>
+                <span>🟡 <span data-lang="medium">Medium</span></span>
+                <span>🔴 <span data-lang="high">High</span></span>
             </div>
         </div>
     </div>
 
-    <!-- Auth Modal -->
-    <div class="modal" id="authModal">
-        <div class="modal-content">
-            <div class="auth-tabs"><button class="auth-tab active" onclick="switchTab('login')" id="loginTabText">Login</button><button class="auth-tab" onclick="switchTab('signup')" id="signupTabText">Sign Up</button></div>
-            <div id="loginForm"><div class="form-group"><input type="email" id="loginEmail" placeholder="Email" required></div><div class="form-group"><input type="password" id="loginPassword" placeholder="Password" required></div><button class="btn-submit" onclick="loginUser()" id="loginBtnText">Login</button></div>
-            <div id="signupForm" style="display:none;"><div class="form-group"><input type="text" id="signupName" placeholder="Full Name" required></div><div class="form-group"><input type="email" id="signupEmail" placeholder="Email" required></div><div class="form-group"><input type="password" id="signupPassword" placeholder="Password" required></div><button class="btn-submit" onclick="signupUser()" id="signupBtnText">Sign Up</button></div>
+    <div class="card">
+        <div class="card-header"><i class="fas fa-fire"></i> <span data-lang="popularDestinations">🔥 Popular Destinations</span></div>
+        <div class="popular-list" style="display: flex; flex-wrap: wrap; gap: 0.8rem;">
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('AI Zone')">🤖 AI Zone</div>
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('SILICON Zone')">💻 SILICON Zone</div>
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('CODING Zone')">⚡ CODING Zone</div>
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('APPLE Zone')">🍎 APPLE Zone</div>
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('Library')">📚 Library</div>
+            <div class="popular-item" style="background: var(--bg-primary); padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer;" onclick="navigateTo('Cafe Dimora')">☕ Cafe Dimora</div>
         </div>
     </div>
 
-    <script>
-        // ========== TIP OF THE DAY (Rotating Tips) ==========
-        const tips = [
-            "💡 Use voice commands to quickly find locations! Click the microphone in Chatbot.",
-            "📍 Save your favorite places for quick access!",
-            "🌙 Enable Dark Mode for comfortable night use!",
-            "🔔 Allow notifications to get crowd updates!",
-            "📤 Share your route with friends via WhatsApp!",
-            "🆘 Emergency button is always available in navbar!",
-            "📊 Check your stats to see how many routes you've taken!",
-            "🎤 Try saying 'Where is AI Zone?' in Chatbot for voice navigation!",
-            "⭐ Popular destinations are updated based on student visits!",
-            "📚 Library is less crowded between 2 PM - 4 PM!"
-        ];
-        
-        function updateTipOfTheDay() {
-            const randomTip = tips[Math.floor(Math.random() * tips.length)];
-            const tipElement = document.getElementById('tipText');
-            if(tipElement) tipElement.innerHTML = randomTip;
-        }
-        
-        // Update tip on page load
-        updateTipOfTheDay();
-        // Change tip every 30 seconds
-        setInterval(updateTipOfTheDay, 30000);
+    <div class="card">
+        <div class="card-header"><i class="fas fa-location-dot"></i> <span data-lang="nearbyPlaces">Nearby Places</span> <span style="font-size: 0.7rem; color: var(--text-secondary);" data-lang="clickToNavigate">(Click to navigate)</span></div>
+        <div class="nearby-list">
+            <div class="nearby-item" onclick="navigateTo('Cafe Dimora')"><span><i class="fas fa-mug-hot"></i> Cafe Dimora</span><span>50m <i class="fas fa-arrow-right"></i></span></div>
+            <div class="nearby-item" onclick="navigateTo('Restroom')"><span><i class="fas fa-restroom"></i> Restroom</span><span>20m <i class="fas fa-arrow-right"></i></span></div>
+            <div class="nearby-item" onclick="navigateTo('Library')"><span><i class="fas fa-book"></i> Library</span><span>100m <i class="fas fa-arrow-right"></i></span></div>
+            <div class="nearby-item" onclick="navigateTo('Renu\'s Canteen')"><span><i class="fas fa-utensils"></i> Renu's Canteen</span><span>80m <i class="fas fa-arrow-right"></i></span></div>
+            <div class="nearby-item" onclick="navigateTo('AI Zone')"><span><i class="fas fa-microchip"></i> AI Zone</span><span>200m <i class="fas fa-arrow-right"></i></span></div>
+        </div>
+    </div>
+</div>
 
-        // ========== MULTI-LANGUAGE TRANSLATIONS ==========
-        const translations = {
-            en: {
-                welcome: "Welcome to CAMPUS NAVIGATOR",
-                tagline: "Your AI-powered smart campus navigation assistant",
-                searchPlaceholder: "Search destination... (AI Zone, Library)",
-                crowdTitle: "Live Crowd Status",
-                low: "Low", medium: "Medium", high: "High",
-                routes: "Routes", places: "Places", feedbacks: "Feedbacks",
-                shareTitle: "Share Your Route",
-                whatsapp: "WhatsApp", email: "Email", copy: "Copy",
-                nearbyTitle: "Nearby Places",
-                popularTitle: "🔥 Popular Destinations",
-                loginTab: "Login", signupTab: "Sign Up",
-                loginBtn: "Login", signupBtn: "Sign Up"
-            },
-            ta: {
-                welcome: "கேம்பஸ் நேவிகேட்டருக்கு வரவேற்கிறோம்",
-                tagline: "உங்களின் AI-ஆதரவு ஸ்மார்ட் கேம்பஸ் வழிச்செல்லும் உதவியாளர்",
-                searchPlaceholder: "இடத்தைத் தேடுக... (ஏஐ ஜோன், நூலகம்)",
-                crowdTitle: "நேரலை கூட்ட நிலை",
-                low: "குறைவு", medium: "மிதமான", high: "அதிகம்",
-                routes: "வழித்தடங்கள்", places: "இடங்கள்", feedbacks: "கருத்துகள்",
-                shareTitle: "வழித்தடத்தைப் பகிர்",
-                whatsapp: "வாட்ஸ்அப்", email: "மின்னஞ்சல்", copy: "நகல்",
-                nearbyTitle: "அருகிலுள்ள இடங்கள்",
-                popularTitle: "🔥 பிரபலமான இடங்கள்",
-                loginTab: "உள்நுழைவு", signupTab: "பதிவு செய்க",
-                loginBtn: "உள்நுழைவு", signupBtn: "பதிவு செய்க"
-            },
-            hi: {
-                welcome: "कैंपस नेविगेटर में आपका स्वागत है",
-                tagline: "आपका AI-संचालित स्मार्ट कैंपस नेविगेशन सहायक",
-                searchPlaceholder: "गंतव्य खोजें... (एआई ज़ोन, पुस्तकालय)",
-                crowdTitle: "लाइव भीड़ स्थिति",
-                low: "कम", medium: "मध्यम", high: "अधिक",
-                routes: "मार्ग", places: "स्थान", feedbacks: "प्रतिक्रियाएँ",
-                shareTitle: "मार्ग साझा करें",
-                whatsapp: "व्हाट्सएप", email: "ईमेल", copy: "कॉपी",
-                nearbyTitle: "आस-पास के स्थान",
-                popularTitle: "🔥 लोकप्रिय गंतव्य",
-                loginTab: "लॉगिन", signupTab: "साइन अप",
-                loginBtn: "लॉगिन", signupBtn: "साइन अप"
-            }
-        };
+<script src="js/languages.js"></script>
+<script>
+    // Tips for tip of the day
+    const tips = ["💡 Use voice commands to quickly find locations!", "📍 Save your favorite places for quick access!", "🌙 Enable Dark Mode for comfortable night use!", "🔔 Allow notifications to get crowd updates!", "📤 Share your route with friends via WhatsApp!"];
+    function updateTip() { document.getElementById('tipText').innerHTML = tips[Math.floor(Math.random() * tips.length)]; }
+    updateTip(); setInterval(updateTip, 30000);
 
-        let currentLang = localStorage.getItem('homePageLang') || 'en';
+    function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    updateClock(); setInterval(updateClock,1000);
+    function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
+    if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
 
-        function changeLanguage() {
-            const langSelect = document.getElementById('langSelect');
-            currentLang = langSelect.value;
-            localStorage.setItem('homePageLang', currentLang);
-            
-            const t = translations[currentLang];
-            if (!t) return;
-            
-            document.getElementById('welcomeText').innerText = t.welcome;
-            document.getElementById('taglineText').innerText = t.tagline;
-            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
-            document.getElementById('crowdTitle').innerText = t.crowdTitle;
-            document.getElementById('lowText').innerText = t.low;
-            document.getElementById('mediumText').innerText = t.medium;
-            document.getElementById('highText').innerText = t.high;
-            document.getElementById('routesLabel').innerText = t.routes;
-            document.getElementById('placesLabel').innerText = t.places;
-            document.getElementById('feedbacksLabel').innerText = t.feedbacks;
-            document.getElementById('shareTitle').innerText = t.shareTitle;
-            document.getElementById('whatsappText').innerText = t.whatsapp;
-            document.getElementById('emailText').innerText = t.email;
-            document.getElementById('copyText').innerText = t.copy;
-            document.getElementById('nearbyTitle').innerText = t.nearbyTitle;
-            document.getElementById('popularTitle').innerText = t.popularTitle;
-            document.getElementById('loginTabText').innerText = t.loginTab;
-            document.getElementById('signupTabText').innerText = t.signupTab;
-            document.getElementById('loginBtnText').innerText = t.loginBtn;
-            document.getElementById('signupBtnText').innerText = t.signupBtn;
-        }
+    // Get current user name for logout button
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if(user.name) {
+        document.getElementById('authText').innerHTML = user.name;
+    }
 
-        // Load saved language
-        const savedLang = localStorage.getItem('homePageLang');
-        if(savedLang) {
-            currentLang = savedLang;
-            document.getElementById('langSelect').value = savedLang;
-            changeLanguage();
+    function logout() {
+        if(confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
         }
+    }
 
-        function updateClock(){ document.getElementById('datetime').innerHTML=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
-        updateClock(); setInterval(updateClock,1000);
-        function toggleDarkMode(){ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); }
-        if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
-        
-        // Search autocomplete
-        const locations = ["AI Zone","SILICON Zone","CODING Zone","APPLE Zone","Library","Exam Cell","Seminar Hall","Dean Office","Cafe Dimora","Renu's Canteen","Workshop","Hospital"];
-        const searchInput = document.getElementById('searchInput');
-        const autoList = document.getElementById('autocompleteList');
-        
-        searchInput.addEventListener('input', function() {
-            const val = this.value.toLowerCase();
-            if(val.length < 1) { autoList.style.display = 'none'; return; }
-            const matches = locations.filter(l => l.toLowerCase().includes(val));
-            if(matches.length) {
-                autoList.innerHTML = matches.map(m => `<div style="padding:10px; cursor:pointer; border-bottom:1px solid var(--border);" onclick="selectLocation('${m}')">${m}</div>`).join('');
-                autoList.style.display = 'block';
-            } else autoList.style.display = 'none';
-        });
-        
-        function selectLocation(loc) { searchInput.value = loc; autoList.style.display = 'none'; navigateTo(loc); }
-        function searchLocation() { if(searchInput.value) navigateTo(searchInput.value); }
-        
-        function navigateTo(dest) {
-            localStorage.setItem('navDestination', dest);
-            alert(`📍 Navigating to ${dest}\n\nGo to Roadmap page for directions!`);
-        }
-        
-        // Share route
-        function shareRoute(method) { 
-            let route = "🚀 CAMPUS NAVIGATOR 🚀\n\nSmart campus navigation system\n\n✅ Find any location on campus\n✅ Voice-guided directions\n✅ Real-time crowd updates\n✅ Emergency assistance";
-            if(method == 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(route)}`, '_blank');
-            else if(method == 'email') window.location.href = `mailto:?subject=Campus Navigator&body=${encodeURIComponent(route)}`;
-            else { navigator.clipboard.writeText(route); alert('✅ Copied to clipboard!'); } 
-        }
-        
-        // Auth
-        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-        function updateAuthUI() { let btn = document.getElementById('authText'); if(currentUser) btn.innerHTML = currentUser.name; else btn.innerHTML = 'Login'; }
-        function openAuthModal() { if(currentUser) { if(confirm('Logout?')) { localStorage.removeItem('currentUser'); currentUser=null; updateAuthUI(); alert('Logged out'); } } else document.getElementById('authModal').classList.add('active'); }
-        function switchTab(tab) { let login=document.getElementById('loginForm'), signup=document.getElementById('signupForm'), tabs=document.querySelectorAll('.auth-tab'); tabs.forEach(t=>t.classList.remove('active')); if(tab=='login') { login.style.display='block'; signup.style.display='none'; tabs[0].classList.add('active'); } else { login.style.display='none'; signup.style.display='block'; tabs[1].classList.add('active'); } }
-        function signupUser() { let name=document.getElementById('signupName').value, email=document.getElementById('signupEmail').value, pwd=document.getElementById('signupPassword').value; if(!name||!email||!pwd) return alert('Fill all fields'); let users=JSON.parse(localStorage.getItem('users')||'[]'); if(users.find(u=>u.email===email)) return alert('User exists!'); users.push({name,email,password:pwd}); localStorage.setItem('users',JSON.stringify(users)); localStorage.setItem('currentUser',JSON.stringify({name,email})); currentUser={name,email}; updateAuthUI(); document.getElementById('authModal').classList.remove('active'); alert(`Welcome ${name}!`); }
-        function loginUser() { let email=document.getElementById('loginEmail').value, pwd=document.getElementById('loginPassword').value; let users=JSON.parse(localStorage.getItem('users')||'[]'); let user=users.find(u=>u.email===email && u.password===pwd); if(user) { localStorage.setItem('currentUser',JSON.stringify({name:user.name,email:user.email})); currentUser={name:user.name,email:user.email}; updateAuthUI(); document.getElementById('authModal').classList.remove('active'); alert(`Welcome back ${user.name}!`); } else alert('Invalid credentials'); }
-        updateAuthUI();
-        document.getElementById('authModal').addEventListener('click', e => { if(e.target === document.getElementById('authModal')) document.getElementById('authModal').classList.remove('active'); });
-        
-        // Crowd indicator dynamic update
-        setInterval(() => {
-            const crowds = ['📊 Library: 🟢 Low | Canteen: 🟡 Medium | AI Zone: 🔴 High', '📊 Parking: 🟢 Low | Cafe: 🟡 Medium | Seminar Hall: 🟡 Medium'];
-            document.getElementById('crowdMessage').innerHTML = crowds[Math.floor(Math.random() * crowds.length)];
-        }, 10000);
-    </script>
+    // Search autocomplete
+    const locations = ["AI Zone","SILICON Zone","CODING Zone","APPLE Zone","Library","Exam Cell","Seminar Hall","Dean Office","Cafe Dimora","Renu's Canteen","Workshop","Hospital"];
+    const searchInput = document.getElementById('searchInput');
+    const autoList = document.getElementById('autocompleteList');
+    
+    searchInput.addEventListener('input', function() {
+        const val = this.value.toLowerCase();
+        if(val.length < 1) { autoList.style.display = 'none'; return; }
+        const matches = locations.filter(l => l.toLowerCase().includes(val));
+        if(matches.length) {
+            autoList.innerHTML = matches.map(m => `<div style="padding:10px; cursor:pointer; border-bottom:1px solid var(--border);" onclick="selectLocation('${m}')">${m}</div>`).join('');
+            autoList.style.display = 'block';
+        } else autoList.style.display = 'none';
+    });
+    
+    function selectLocation(loc) { searchInput.value = loc; autoList.style.display = 'none'; navigateTo(loc); }
+    function searchLocation() { if(searchInput.value) navigateTo(searchInput.value); }
+    
+    function navigateTo(dest) {
+        localStorage.setItem('navDestination', dest);
+        alert(`📍 Navigating to ${dest}\n\nGo to Roadmap page for directions!`);
+        saveRecent(dest);
+    }
+    
+    // Recent searches
+    function saveRecent(loc) { 
+        let recent = JSON.parse(localStorage.getItem('recentSearches') || '[]'); 
+        recent = [loc, ...recent.filter(l => l !== loc)].slice(0, 5); 
+        localStorage.setItem('recentSearches', JSON.stringify(recent)); 
+        displayRecent(); 
+        updateStats();
+    }
+    
+    function displayRecent() { 
+        let recent = JSON.parse(localStorage.getItem('recentSearches') || '[]'); 
+        let container = document.getElementById('recentContainer'); 
+        if(!recent.length) { 
+            if(container) container.innerHTML = '<p style="color:var(--text-secondary);">No recent searches</p>'; 
+            return; 
+        } 
+        if(container) container.innerHTML = recent.map(l => `<div class="recent-item" style="padding:0.7rem; background:var(--bg-primary); border-radius:10px; margin-bottom:0.5rem; cursor:pointer; display:flex; justify-content:space-between;" onclick="navigateTo('${l}')"><span>📌 ${l}</span><span>➜</span></div>`).join(''); 
+    }
+    
+    // Stats update
+    function updateStats() {
+        let history = JSON.parse(localStorage.getItem('routeHistory') || '[]');
+        let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+        let visits = JSON.parse(localStorage.getItem('visitStats') || '{}');
+        document.getElementById('routeCount').innerText = history.length;
+        document.getElementById('feedbackCount').innerText = feedbacks.length;
+        document.getElementById('savedCount').innerText = Object.keys(visits).length;
+    }
+    updateStats();
+    
+    // Share route
+    function shareRoute(method) { 
+        let route = "🚀 CAMPUS NAVIGATOR 🚀\n\nSmart campus navigation system\n\n✅ Find any location on campus\n✅ Voice-guided directions\n✅ Real-time crowd updates\n✅ Emergency assistance";
+        if(method == 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(route)}`, '_blank');
+        else if(method == 'email') window.location.href = `mailto:?subject=Campus Navigator&body=${encodeURIComponent(route)}`;
+        else { navigator.clipboard.writeText(route); alert('✅ Copied to clipboard!'); } 
+    }
+    
+    // Crowd indicator dynamic update
+    setInterval(() => {
+        const crowds = ['📊 Library: 🟢 Low | Canteen: 🟡 Medium | AI Zone: 🔴 High', '📊 Parking: 🟢 Low | Cafe: 🟡 Medium | Seminar Hall: 🟡 Medium'];
+        document.getElementById('crowdMessage').innerHTML = crowds[Math.floor(Math.random() * crowds.length)];
+    }, 10000);
+    
+    displayRecent();
+</script>
 </body>
 </html>

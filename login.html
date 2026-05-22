@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Navigator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        .logo-icon i { font-size: 2rem; color: white; }
+        .logo h2 { color: #1E3A5F; }
+        .logo p { color: #64748B; font-size: 0.8rem; }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .input-group input:focus {
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-login:hover { transform: scale(1.02); }
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #64748B;
+        }
+        .signup-link a {
+            color: #3B82F6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .error-msg {
+            color: #EF4444;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        .back-home {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .back-home a {
+            color: #64748B;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-map-marked-alt"></i></div>
+            <h2>CAMPUS NAVIGATOR</h2>
+            <p>Login to continue</p>
+        </div>
+
+        <div class="input-group">
+            <input type="email" id="loginEmail" placeholder="Email address">
+        </div>
+        <div class="input-group">
+            <input type="password" id="loginPassword" placeholder="Password">
+        </div>
+
+        <button class="btn-login" onclick="handleLogin()">Login</button>
+
+        <div class="signup-link">
+            Don't have an account? <a href="#" onclick="goToSignup()">Sign Up</a>
+        </div>
+        <div class="back-home">
+            <a href="index.html">← Back to Home (Skip Login)</a>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('errorMsg');
+
+            if (!email || !password) {
+                errorDiv.innerText = 'Please enter email and password';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify({ name: user.name, email: user.email }));
+                window.location.href = 'index.html';
+            } else {
+                errorDiv.innerText = 'Invalid email or password. Please sign up first.';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        function goToSignup() {
+            window.location.href = 'signup.html';
+        }
+    </script>
+</body>
+</html>
